@@ -171,7 +171,7 @@ export const AccountantPaperTape: React.FC<AccountantPaperTapeProps> = ({
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Dockcalc Paper Tape</title>
+          <title>Dockalc Paper Tape</title>
           <style>
             body { font-family: 'Courier New', Courier, monospace; padding: 24px; color: #111; max-width: 380px; margin: 0 auto; }
             h2 { text-align: center; margin: 0 0 6px 0; font-size: 16px; border-bottom: 2px dashed #333; padding-bottom: 8px; }
@@ -217,7 +217,7 @@ export const AccountantPaperTape: React.FC<AccountantPaperTapeProps> = ({
       className={`h-full flex flex-col ${cornerClasses.card} ${
         isNordic
           ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A]'
-          : 'bg-[#121620] border border-white/10 text-white'
+          : 'bg-inset border border-border text-foreground'
       } shadow-md overflow-hidden font-mono text-xs`}
     >
       {/* TAPE TOP BAR & ACTIONS */}
@@ -225,7 +225,7 @@ export const AccountantPaperTape: React.FC<AccountantPaperTapeProps> = ({
         className={`px-3 py-2 border-b shrink-0 flex items-center justify-between select-none ${
           isNordic
             ? 'bg-[#E2E8F0]/80 border-[#CBD5E1]'
-            : 'bg-[#181D2A] border-white/10'
+            : 'bg-card border-border'
         }`}
       >
         {/* Left: Paper Tape Symbol */}
@@ -323,7 +323,7 @@ export const AccountantPaperTape: React.FC<AccountantPaperTapeProps> = ({
                     className={`px-2 py-1.5 rounded-md border text-xs transition-all flex items-center justify-between gap-1.5 ${
                       isNordic
                         ? 'bg-white border-[#CBD5E1] shadow-2xs hover:border-primary/60'
-                        : 'bg-[#181D29]/90 border-white/10 shadow-2xs hover:border-primary/50'
+                        : 'bg-card border-border shadow-2xs hover:border-primary/50'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
@@ -418,7 +418,7 @@ export const AccountantPaperTape: React.FC<AccountantPaperTapeProps> = ({
                   className={`p-2.5 rounded-lg border transition-all ${
                     isNordic
                       ? 'bg-white border-[#CBD5E1] shadow-xs hover:border-primary/60'
-                      : 'bg-[#181D29]/90 border-white/10 shadow-xs hover:border-primary/50'
+                      : 'bg-card border-border shadow-xs hover:border-primary/50'
                   }`}
                 >
                   {/* Line Header: Number, Time & Actions */}
@@ -522,7 +522,7 @@ export const AccountantPaperTape: React.FC<AccountantPaperTapeProps> = ({
         className={`px-3.5 py-2.5 border-t shrink-0 flex items-center justify-between ${
           isNordic
             ? 'bg-[#E2E8F0] border-[#CBD5E1]'
-            : 'bg-[#181D2A] border-white/10'
+            : 'bg-card border-border'
         }`}
       >
         <div className="flex flex-col">

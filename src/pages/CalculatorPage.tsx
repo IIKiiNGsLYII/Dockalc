@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import {
   History as HistoryIcon,
   Cog,
@@ -34,6 +34,7 @@ import type { CalcMode, ProgrammableKeyId } from '@/types/calculator';
 import { getCornerRadiusClasses } from '@/lib/cornerRadius';
 import { toast } from 'sonner';
 import { getDesktop } from '@/lib/desktop';
+import { applyThemeTokens } from '@/lib/themes';
 import { useDebouncedUse } from '@/hooks/useDebouncedUse';
 
 // Height of the desktop app's own title strip (matches electron/main.cjs)
@@ -355,6 +356,12 @@ export const CalculatorPage: React.FC = () => {
 
   const { activeTheme, customThemeStyle } = calc;
 
+  // Every shared color (cards, borders, accents, dialogs, toasts) follows the active theme.
+  // Layout effect: runs before the title-bar effect reads the computed colors.
+  useLayoutEffect(() => {
+    applyThemeTokens(activeTheme.id, calc.settings.customTheme);
+  }, [activeTheme.id, calc.settings.customTheme]);
+
   const fontClass =
     calc.settings.fontStyle === 'mono'
       ? 'font-tech-mono'
@@ -434,26 +441,20 @@ export const CalculatorPage: React.FC = () => {
             ? 'border-primary/50 shadow-2xl z-50 ring-2 ring-primary/20'
             : 'border-border/40 shadow-xl z-30'
         } ${
-          activeTheme.id === 'nordic-light'
-            ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1]'
-            : activeTheme.id === 'dockalc-dark'
-            ? 'bg-[#222226] text-[#F4F4F5] border-[#333338]'
-            : activeTheme.id === 'custom'
-            ? 'bg-[var(--theme-card)] text-foreground border-[var(--theme-border)]'
-            : 'bg-[#181A20] text-foreground border-white/10'
+          'bg-card text-card-foreground border-border'
         }`}
       >
         {/* WINDOW HEADER */}
         <header className="flex items-center justify-between pb-0.5 rounded-xl p-0.5 w-full min-w-0 gap-2 cursor-default select-none shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
             {/* Subtle background container for logo in light/dark mode */}
-            <div className="flex items-center gap-1.5 px-2.5 h-9 sm:h-10 rounded-xl bg-slate-100/90 dark:bg-muted/50 border border-slate-200/80 dark:border-border/50 shrink-0 shadow-2xs">
+            <div className="flex items-center gap-1.5 px-2.5 h-9 sm:h-10 rounded-xl bg-secondary border border-border shrink-0 shadow-2xs">
               <img
                 src={dockalcLogo}
                 alt="Dockalc Logo"
                 className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg object-contain shadow-xs shrink-0"
               />
-              <h1 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-foreground tracking-tight shrink-0 font-mono max-[560px]:hidden">
+              <h1 className="font-extrabold text-sm sm:text-base text-foreground tracking-tight shrink-0 font-mono max-[560px]:hidden">
                 Dockalc
               </h1>
             </div>
@@ -722,19 +723,7 @@ export const CalculatorPage: React.FC = () => {
                 <>
                   <div
                     className={`flex items-center gap-1 mb-2 p-0.5 rounded-lg border shrink-0 select-none ${
-                      activeTheme.id === 'nordic-light'
-                        ? 'bg-[#F1F5F9] border-[#CBD5E1]'
-                        : activeTheme.id === 'dockalc-dark'
-                        ? 'bg-[#2A2C35] border-[#404350]'
-                        : activeTheme.id === 'warm-terracotta'
-                        ? 'bg-[#1A1412] border-[#453631]'
-                        : activeTheme.id === 'solar-amber'
-                        ? 'bg-[#16120C] border-[#423321]'
-                        : activeTheme.id === 'cyber-emerald'
-                        ? 'bg-[#040804] border-[#16381C]'
-                        : activeTheme.id === 'custom'
-                        ? 'bg-[var(--theme-display-bg,#19191C)] border-[var(--theme-border,#333338)]'
-                        : 'bg-muted/60 border-border/50'
+                      'bg-inset border-border'
                     }`}
                   >
                     <button
@@ -742,27 +731,7 @@ export const CalculatorPage: React.FC = () => {
                       onClick={() => setDesktopRightTab('history')}
                       className={`flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                         desktopRightTab === 'history'
-                          ? activeTheme.id === 'nordic-light'
-                            ? 'bg-[#FFFFFF] text-[#0F172A] border border-[#CBD5E1] shadow-xs font-bold'
-                            : activeTheme.id === 'dockalc-dark'
-                            ? 'bg-[#18181B] text-[#FFFFFF] border border-[#3B82F6]/60 shadow-xs font-bold'
-                            : activeTheme.id === 'warm-terracotta'
-                            ? 'bg-[#251D1A] text-[#FED7AA] border border-[#453631] shadow-xs font-bold'
-                            : activeTheme.id === 'solar-amber'
-                            ? 'bg-[#241C12] text-[#FEF3C7] border border-[#423321] shadow-xs font-bold'
-                            : activeTheme.id === 'cyber-emerald'
-                            ? 'bg-[#0A140B] text-[#86EFAC] border border-[#16381C] shadow-xs font-bold'
-                            : 'bg-card text-foreground shadow-xs font-bold border border-border/60'
-                          : activeTheme.id === 'nordic-light'
-                          ? 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
-                          : activeTheme.id === 'dockalc-dark'
-                          ? 'text-[#D4D4D8] hover:text-[#FFFFFF] hover:bg-[#343642]'
-                          : activeTheme.id === 'warm-terracotta'
-                          ? 'text-[#A88277] hover:text-[#FED7AA] hover:bg-[#251D1A]/60'
-                          : activeTheme.id === 'solar-amber'
-                          ? 'text-[#925C13] hover:text-[#FEF3C7] hover:bg-[#241C12]/60'
-                          : activeTheme.id === 'cyber-emerald'
-                          ? 'text-[#15803D] hover:text-[#86EFAC] hover:bg-[#0A140B]/60'
+                          ? 'bg-card text-foreground shadow-xs font-bold border border-border/60'
                           : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
                       }`}
                     >
@@ -774,31 +743,11 @@ export const CalculatorPage: React.FC = () => {
                       onClick={() => setDesktopRightTab('tape')}
                       className={`flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                         desktopRightTab === 'tape'
-                          ? activeTheme.id === 'nordic-light'
-                            ? 'bg-[#FFFFFF] text-[#0F172A] border border-[#CBD5E1] shadow-xs font-bold'
-                            : activeTheme.id === 'dockalc-dark'
-                            ? 'bg-[#18181B] text-[#FFFFFF] border border-[#3B82F6]/60 shadow-xs font-bold'
-                            : activeTheme.id === 'warm-terracotta'
-                            ? 'bg-[#251D1A] text-[#FED7AA] border border-[#453631] shadow-xs font-bold'
-                            : activeTheme.id === 'solar-amber'
-                            ? 'bg-[#241C12] text-[#FEF3C7] border border-[#423321] shadow-xs font-bold'
-                            : activeTheme.id === 'cyber-emerald'
-                            ? 'bg-[#0A140B] text-[#86EFAC] border border-[#16381C] shadow-xs font-bold'
-                            : 'bg-card text-foreground shadow-xs font-bold border border-border/60'
-                          : activeTheme.id === 'nordic-light'
-                          ? 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
-                          : activeTheme.id === 'dockalc-dark'
-                          ? 'text-[#D4D4D8] hover:text-[#FFFFFF] hover:bg-[#343642]'
-                          : activeTheme.id === 'warm-terracotta'
-                          ? 'text-[#A88277] hover:text-[#FED7AA] hover:bg-[#251D1A]/60'
-                          : activeTheme.id === 'solar-amber'
-                          ? 'text-[#925C13] hover:text-[#FEF3C7] hover:bg-[#241C12]/60'
-                          : activeTheme.id === 'cyber-emerald'
-                          ? 'text-[#15803D] hover:text-[#86EFAC] hover:bg-[#0A140B]/60'
+                          ? 'bg-card text-foreground shadow-xs font-bold border border-border/60'
                           : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
                       }`}
                     >
-                      <FileText className={`w-3.5 h-3.5 ${activeTheme.id === 'warm-terracotta' ? 'text-[#EA580C]' : 'text-primary'}`} />
+                      <FileText className={`w-3.5 h-3.5 ${'text-primary'}`} />
                       <span>Paper Tape</span>
                     </button>
                   </div>

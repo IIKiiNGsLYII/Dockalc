@@ -40,183 +40,21 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({
   theme,
   customThemeStyle,
 }) => {
-  const activeTheme = theme || THEMES[0];
-  const themeId = activeTheme.id;
-  const isCustom = themeId === 'custom';
-  const isNordic = themeId === 'nordic-light';
-  const isSolar = themeId === 'solar-amber';
-  const isCyber = themeId === 'cyber-emerald';
-  const isRetroMac = themeId === 'retro-mac';
-  const isTerracotta = themeId === 'warm-terracotta';
 
+  // Colors come from the active theme's shared tokens (see index.css), so every theme matches.
   const themeClasses = {
-    dialog: isCustom
-      ? 'bg-[var(--theme-bg,#121316)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-2xl'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-2xl'
-      : isSolar
-      ? 'bg-[#16120C] text-[#FEF3C7] border-[#423321] shadow-2xl'
-      : isCyber
-      ? 'bg-[#0A1412] text-[#E6FFFA] border-[#1A3832] shadow-2xl'
-      : isRetroMac
-      ? 'bg-[#D8D8D8] text-[#111111] border-[#999999] shadow-2xl'
-      : isTerracotta
-      ? 'bg-[#1A1412] text-[#FED7AA] border-[#453631] shadow-2xl'
-      : 'bg-[#18181B] text-[#F4F4F5] border-[#333338] shadow-2xl',
-
-    header: isCustom
-      ? 'border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'border-[#CBD5E1]'
-      : isSolar
-      ? 'border-[#423321]'
-      : isCyber
-      ? 'border-[#1A3832]'
-      : isRetroMac
-      ? 'border-[#999999]'
-      : isTerracotta
-      ? 'border-[#453631]'
-      : 'border-border/40',
-
-    card: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] shadow-xs'
-      : isSolar
-      ? 'bg-[#1D170E] border-[#423321] text-[#FEF3C7] shadow-xs'
-      : isCyber
-      ? 'bg-[#112320] border-[#1A3832] text-[#E6FFFA] shadow-xs'
-      : isRetroMac
-      ? 'bg-[#E5E5E5] border-[#999999] text-[#111111] shadow-xs'
-      : isTerracotta
-      ? 'bg-[#251D1A] border-[#453631] text-[#FED7AA] shadow-xs'
-      : 'bg-[#222226] border-[#333338] text-[#F4F4F5] shadow-xs',
-
-    banner: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#F1F5F9] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#241C12] border-[#423321] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#142B27] border-[#1A3832] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#ECECEC] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#30211D] border-[#453631] text-[#FED7AA]'
-      : 'bg-primary/5 border-primary/40 text-foreground',
-
-    kbd: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-xs font-mono font-bold'
-      : isNordic
-      ? 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1] shadow-xs font-mono font-bold'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#FEF3C7] border-[#523F27] shadow-xs font-mono font-bold'
-      : isCyber
-      ? 'bg-[#142B27] text-[#E6FFFA] border-[#204941] shadow-xs font-mono font-bold'
-      : isRetroMac
-      ? 'bg-[#ECECEC] text-[#111111] border-[#999999] shadow-xs font-mono font-bold'
-      : isTerracotta
-      ? 'bg-[#30211D] text-[#FED7AA] border-[#453631] shadow-xs font-mono font-bold'
-      : 'bg-muted/80 text-foreground border-border shadow-xs font-mono font-bold',
-
-    tabActive: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] text-[var(--theme-accent-text,#ffffff)] font-bold shadow-xs'
-      : isNordic
-      ? 'bg-[#1D4ED8] text-white font-bold shadow-xs'
-      : isSolar
-      ? 'bg-[#F59E0B] text-[#16120C] font-bold shadow-xs'
-      : isCyber
-      ? 'bg-[#10B981] text-[#0A1412] font-bold shadow-xs'
-      : isRetroMac
-      ? 'bg-[#222222] text-white font-bold shadow-xs'
-      : isTerracotta
-      ? 'bg-[#EA580C] text-white font-bold shadow-xs'
-      : 'bg-primary text-primary-foreground font-bold shadow-xs',
-
-    tabInactive: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-dim,#a1a1aa)] hover:text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#E2E8F0] text-[#475569] hover:text-[#0F172A] hover:bg-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#D97706] hover:text-[#FEF3C7] hover:bg-[#3D3020]'
-      : isCyber
-      ? 'bg-[#142B27] text-[#10B981] hover:text-[#E6FFFA] hover:bg-[#1C3B35]'
-      : isRetroMac
-      ? 'bg-[#CCCCCC] text-[#333333] hover:text-[#111111] hover:bg-[#BBBBBB]'
-      : isTerracotta
-      ? 'bg-[#30211D] text-[#FED7AA]/80 hover:text-[#FED7AA] hover:bg-[#453631]'
-      : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted',
-
-    buttonPrimary: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] hover:bg-[var(--theme-accent-hover,#60a5fa)] text-[var(--theme-accent-text,#ffffff)]'
-      : isNordic
-      ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
-      : isSolar
-      ? 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C]'
-      : isCyber
-      ? 'bg-[#10B981] hover:bg-[#059669] text-[#0A1412]'
-      : isRetroMac
-      ? 'bg-[#222222] hover:bg-[#444444] text-white'
-      : isTerracotta
-      ? 'bg-[#EA580C] hover:bg-[#C2410C] text-white'
-      : 'bg-primary hover:bg-primary/90 text-primary-foreground',
-
-    buttonSecondary: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] hover:bg-[var(--theme-card,#1c1e22)]'
-      : isNordic
-      ? 'bg-[#E2E8F0] text-[#0F172A] border-[#CBD5E1] hover:bg-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#FEF3C7] border-[#423321] hover:bg-[#3D3020]'
-      : isCyber
-      ? 'bg-[#142B27] text-[#E6FFFA] border-[#1A3832] hover:bg-[#1C3B35]'
-      : isRetroMac
-      ? 'bg-[#ECECEC] text-[#111111] border-[#999999] hover:bg-[#DCDCDC]'
-      : isTerracotta
-      ? 'bg-[#30211D] text-[#FED7AA] border-[#453631] hover:bg-[#453631]'
-      : 'bg-muted/60 text-foreground border-border/60 hover:bg-muted',
-
-    headingText: isCustom
-      ? 'text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'text-[#0F172A]'
-      : isSolar
-      ? 'text-[#FEF3C7]'
-      : isCyber
-      ? 'text-[#E6FFFA]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#FED7AA]'
-      : 'text-foreground',
-
-    mutedText: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)]'
-      : isNordic
-      ? 'text-[#64748B]'
-      : isSolar
-      ? 'text-[#925C13]'
-      : isCyber
-      ? 'text-[#10B981]/70'
-      : isRetroMac
-      ? 'text-[#555555]'
-      : isTerracotta
-      ? 'text-[#A88277]'
-      : 'text-muted-foreground',
-
-    accentText: isCustom
-      ? 'text-[var(--theme-accent,#3b82f6)]'
-      : isNordic
-      ? 'text-[#1D4ED8]'
-      : isSolar
-      ? 'text-[#F59E0B]'
-      : isCyber
-      ? 'text-[#10B981]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#EA580C]'
-      : 'text-primary',
+    dialog: 'bg-popover text-popover-foreground border-border shadow-2xl',
+    header: 'border-border/40',
+    card: 'bg-card border-border text-card-foreground shadow-xs',
+    banner: 'bg-primary/5 border-primary/40 text-foreground',
+    kbd: 'bg-secondary text-foreground border-border shadow-xs font-mono font-bold',
+    tabActive: 'bg-secondary text-foreground border-border shadow-xs font-bold',
+    tabInactive: 'text-muted-foreground hover:text-foreground hover:bg-secondary',
+    buttonPrimary: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs',
+    buttonSecondary: 'bg-secondary text-foreground border-border hover:bg-accent',
+    headingText: 'text-foreground',
+    mutedText: 'text-muted-foreground',
+    accentText: 'text-primary',
   };
   const [activeTab, setActiveTab] = useState<'cheatsheet' | 'programmable'>('cheatsheet');
 

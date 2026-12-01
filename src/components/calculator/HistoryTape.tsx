@@ -47,21 +47,9 @@ export const HistoryTape: React.FC<HistoryTapeProps> = ({
     }
     prevHistoryLenRef.current = history.length;
   }, [history.length]);
-  const getCardDisplayBgClass = () => {
-    if (theme.id === 'oled-black') {
-      return 'bg-[#000000] border-[#222226] hover:border-[#3F3F46] hover:bg-[#0A0A0A] text-[#FFFFFF] shadow-none';
-    }
-    if (theme.id === 'nordic-light') {
-      return 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#F1F5F9] hover:border-[#94A3B8] text-[#0F172A] shadow-xs';
-    }
-    if (theme.id === 'dockalc-dark') {
-      return 'bg-[#19191C] border-[#2E2E34] hover:border-primary/50 hover:bg-[#222227] text-[#F4F4F5] shadow-xs';
-    }
-    if (theme.id === 'custom') {
-      return 'bg-[var(--theme-display-bg)] border-[var(--theme-display-border)] hover:border-primary/50 text-[var(--theme-display-text)] shadow-xs';
-    }
-    return 'bg-[#0A0D14] border-white/10 hover:border-white/20 hover:bg-[#111622] text-white shadow-xs';
-  };
+  // History cards use the active theme's shared colors (see index.css).
+  const getCardDisplayBgClass = () =>
+    'bg-inset border-border hover:border-primary/50 hover:bg-secondary text-foreground shadow-xs';
 
   const cornerClasses = getCornerRadiusClasses(settings?.cornerRadius || 'extra');
 
@@ -169,7 +157,7 @@ export const HistoryTape: React.FC<HistoryTapeProps> = ({
                 title="Click to recall into calculator"
               >
                 <div className={`flex items-center justify-between text-xs sm:text-[13px] gap-2 ${
-                  isNordic ? 'text-[#475569]' : theme.id === 'dockalc-dark' ? 'text-zinc-400' : 'text-white/60'
+                  'text-muted-foreground'
                 }`}>
                   <span className="truncate font-mono font-semibold" title={eqText}>
                     {eqText}
@@ -213,7 +201,7 @@ export const HistoryTape: React.FC<HistoryTapeProps> = ({
                   </div>
                 </div>
                 <div className={`text-right text-sm sm:text-base font-bold ${
-                  isNordic ? 'text-[#0F172A]' : theme.id === 'dockalc-dark' ? 'text-[#F4F4F5]' : 'text-white'
+                  'text-foreground'
                 }`}>
                   = {item.result}
                 </div>

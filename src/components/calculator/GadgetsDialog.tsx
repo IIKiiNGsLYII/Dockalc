@@ -54,196 +54,22 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
 }) => {
   const currentUnlocked = settings?.unlockedAchievements || unlockedAchievements;
   const activeTheme = theme || THEMES.find((t) => t.id === settings?.theme) || THEMES[0];
-  const themeId = activeTheme.id;
-  const isCustom = themeId === 'custom';
-  const isNordic = themeId === 'nordic-light';
-  const isSolar = themeId === 'solar-amber';
-  const isCyber = themeId === 'cyber-emerald';
-  const isRetroMac = themeId === 'retro-mac';
-  const isTerracotta = themeId === 'warm-terracotta';
 
+  // Colors come from the active theme's shared tokens (see index.css), so every theme matches.
   const themeClasses = {
-    dialog: isCustom
-      ? 'bg-[var(--theme-bg,#121316)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-2xl'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-2xl'
-      : isSolar
-      ? 'bg-[#16120C] text-[#FEF3C7] border-[#423321] shadow-2xl'
-      : isCyber
-      ? 'bg-[#0A1412] text-[#E6FFFA] border-[#1A3832] shadow-2xl'
-      : isRetroMac
-      ? 'bg-[#D8D8D8] text-[#111111] border-[#999999] shadow-2xl'
-      : isTerracotta
-      ? 'bg-[#1A1412] text-[#FED7AA] border-[#453631] shadow-2xl'
-      : 'bg-[#18181B] text-[#F4F4F5] border-[#333338] shadow-2xl',
-
-    header: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)]/95 border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'bg-[#F8FAFC]/95 border-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#1D170E]/95 border-[#423321]'
-      : isCyber
-      ? 'bg-[#112320]/95 border-[#1A3832]'
-      : isRetroMac
-      ? 'bg-[#E5E5E5]/95 border-[#999999]'
-      : isTerracotta
-      ? 'bg-[#251D1A]/95 border-[#453631]'
-      : 'bg-[#222226]/95 border-[#333338]',
-
-    tabBar: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'bg-[#F1F5F9] border-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#241C12] border-[#423321]'
-      : isCyber
-      ? 'bg-[#0E1C19] border-[#1A3832]'
-      : isRetroMac
-      ? 'bg-[#C8C8C8] border-[#999999]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631]'
-      : 'bg-[#19191C] border-[#2E2E34]',
-
-    tabActive: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-xs font-bold'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-xs font-bold'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#FEF3C7] border-[#523F27] shadow-xs font-bold'
-      : isCyber
-      ? 'bg-[#142B27] text-[#E6FFFA] border-[#204941] shadow-xs font-bold'
-      : isRetroMac
-      ? 'bg-[#F0F0F0] text-[#111111] border-[#888888] shadow-xs font-bold'
-      : isTerracotta
-      ? 'bg-[#352520] text-[#FED7AA] border-[#EA580C] shadow-xs font-bold'
-      : 'bg-[#27272A] text-[#F4F4F5] border-[#3F3F46] shadow-xs font-bold',
-
-    tabInactive: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)] hover:text-[var(--theme-display-text,#f4f4f5)] hover:bg-[var(--theme-key-fn,#1a1d22)]'
-      : isNordic
-      ? 'text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
-      : isSolar
-      ? 'text-[#D97706]/75 hover:text-[#FEF3C7] hover:bg-[#2C2216]'
-      : isCyber
-      ? 'text-[#10B981]/70 hover:text-[#E6FFFA] hover:bg-[#142B27]'
-      : isRetroMac
-      ? 'text-[#555555] hover:text-[#111111] hover:bg-[#DDDDDD]'
-      : isTerracotta
-      ? 'text-[#A88277] hover:text-[#FED7AA] hover:bg-[#251D1A]'
-      : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#27272A]',
-
-    card: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#1D170E] border-[#423321] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#112320] border-[#1A3832] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#E5E5E5] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#251D1A] border-[#453631] text-[#FED7AA]'
-      : 'bg-[#222226] border-[#333338] text-[#F4F4F5]',
-
-    subCard: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#100C07] border-[#423321] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#08100E] border-[#1A3832] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#DCDCDC] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631] text-[#FED7AA]'
-      : 'bg-[#19191C] border-[#2E2E34] text-[#F4F4F5]',
-
-    heading: isCustom
-      ? 'text-[var(--theme-display-text,#f4f4f5)] font-bold'
-      : isNordic
-      ? 'text-[#0F172A] font-bold'
-      : isSolar
-      ? 'text-[#FEF3C7] font-bold'
-      : isCyber
-      ? 'text-[#E6FFFA] font-bold'
-      : isRetroMac
-      ? 'text-[#111111] font-bold'
-      : isTerracotta
-      ? 'text-[#FED7AA] font-bold'
-      : 'text-[#F4F4F5] font-bold',
-
-    muted: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)]'
-      : isNordic
-      ? 'text-[#334155] font-medium'
-      : isSolar
-      ? 'text-[#D97706]/80'
-      : isCyber
-      ? 'text-[#10B981]/70'
-      : isRetroMac
-      ? 'text-[#444444]'
-      : isTerracotta
-      ? 'text-[#A88277]'
-      : 'text-muted-foreground',
-
-    accent: isCustom
-      ? 'text-[var(--theme-accent,#3b82f6)]'
-      : isNordic
-      ? 'text-[#1D4ED8]'
-      : isSolar
-      ? 'text-[#F59E0B]'
-      : isCyber
-      ? 'text-[#10B981]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#EA580C]'
-      : 'text-[#3B82F6]',
-
-    buttonPrimary: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] hover:bg-[var(--theme-accent-hover,#60a5fa)] text-[var(--theme-accent-text,#ffffff)]'
-      : isNordic
-      ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-xs'
-      : isSolar
-      ? 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C] font-bold shadow-xs'
-      : isCyber
-      ? 'bg-[#10B981] hover:bg-[#059669] text-[#0A1412] font-bold shadow-xs'
-      : isRetroMac
-      ? 'bg-[#222222] hover:bg-[#444444] text-white font-bold shadow-xs'
-      : isTerracotta
-      ? 'bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold shadow-xs'
-      : 'bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-xs',
-
-    chipActive: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] text-[var(--theme-accent-text,#ffffff)] font-bold shadow-xs'
-      : isNordic
-      ? 'bg-[#1D4ED8] text-white font-bold shadow-xs'
-      : isSolar
-      ? 'bg-[#F59E0B] text-[#16120C] font-bold shadow-xs'
-      : isCyber
-      ? 'bg-[#10B981] text-[#0A1412] font-bold shadow-xs'
-      : isRetroMac
-      ? 'bg-[#222222] text-white font-bold shadow-xs'
-      : isTerracotta
-      ? 'bg-[#EA580C] text-white font-bold shadow-xs'
-      : 'bg-[#3B82F6] text-white font-bold shadow-xs',
-
-    chipInactive: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-dim,#a1a1aa)] hover:text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#475569]'
-      : isSolar
-      ? 'bg-[#2C2216] hover:bg-[#3D3020] text-[#D97706]'
-      : isCyber
-      ? 'bg-[#142B27] hover:bg-[#1C3B35] text-[#10B981]'
-      : isRetroMac
-      ? 'bg-[#CCCCCC] hover:bg-[#BBBBBB] text-[#333333]'
-      : isTerracotta
-      ? 'bg-[#30211D] hover:bg-[#453631] text-[#FED7AA]/80'
-      : 'bg-[#27272A] hover:bg-[#3F3F46] text-[#A1A1AA]',
+    dialog: 'bg-popover text-popover-foreground border-border shadow-2xl',
+    header: 'bg-card/95 border-border',
+    tabBar: 'bg-inset border-border',
+    tabActive: 'bg-secondary text-foreground border-border shadow-xs font-bold',
+    tabInactive: 'text-muted-foreground hover:text-foreground hover:bg-secondary',
+    card: 'bg-card border-border text-card-foreground',
+    subCard: 'bg-inset border-border text-foreground',
+    heading: 'text-foreground font-bold',
+    muted: 'text-muted-foreground',
+    accent: 'text-primary',
+    buttonPrimary: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs',
+    chipActive: 'bg-primary text-primary-foreground font-bold shadow-xs',
+    chipInactive: 'bg-secondary hover:bg-accent text-muted-foreground',
   };
   const triggerUnlock = (id: string) => {
     if (onUnlockAchievement) {
@@ -467,7 +293,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
           <div className="flex items-center gap-2">
             <Trophy className={`w-5 h-5 shrink-0 ${themeClasses.accent}`} />
             <DialogTitle className={`text-base sm:text-lg font-bold truncate leading-normal ${themeClasses.heading}`}>
-              Dockcalc Fun Gadgets & Milestones
+              Dockalc Fun Gadgets & Milestones
             </DialogTitle>
           </div>
           <DialogDescription className={`text-xs leading-normal pr-4 ${themeClasses.muted}`}>

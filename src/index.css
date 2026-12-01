@@ -12,6 +12,7 @@
 @layer base {
   :root {
     --radius: 0.5rem;
+    --inset: 222 45% 8%;
 
     /* Deep navy-black base / near-white primary text */
     --background: 222 40% 7%;
@@ -86,9 +87,7 @@
   /* Studio Light & Nordic Light High Contrast Theme Overrides */
   [data-theme="nordic-light"],
   .theme-nordic-light,
-  .light-theme,
-  [data-theme="retro-mac"],
-  .theme-retro-mac {
+  .light-theme {
     --background: 210 40% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
@@ -108,6 +107,111 @@
     --border: 214 32% 78%;
     --input: 214 32% 78%;
     --ring: 221 83% 53%;
+  }
+
+  /* One source of truth per theme: every shared color the UI uses (bg-card, text-primary,
+     border-border, muted text, focus rings...) follows the active theme. Set on <html> so
+     dialogs, menus and toasts rendered outside the app container pick them up too.
+     The Custom theme sets the same variables from JavaScript (see applyThemeTokens). */
+  html[data-theme='dockalc-dark'] {
+    --background: 240 5.9% 10%;
+    --foreground: 240 4.8% 95.9%;
+    --card: 240 5.6% 14.1%;
+    --popover: 240 5.9% 10%;
+    --inset: 240 5.7% 10.4%;
+    --secondary: 240 3.7% 15.9%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --border: 240 4.7% 21%;
+    --input: 240 5.3% 26.1%;
+    --primary: 217 91.2% 59.8%;
+    --primary-foreground: 0 0% 100%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 240 4.8% 95.9%;
+    --ring: 217 91.2% 59.8%;
+    --card-foreground: 240 4.8% 95.9%;
+    --popover-foreground: 240 4.8% 95.9%;
+    --secondary-foreground: 240 4.8% 95.9%;
+  }
+  html[data-theme='nordic-light'] {
+    --background: 210 40% 96.1%;
+    --foreground: 222 47.4% 11.2%;
+    --card: 0 0% 100%;
+    --popover: 0 0% 100%;
+    --inset: 210 40% 98%;
+    --secondary: 214 31.8% 91.4%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215 25% 26.7%;
+    --border: 213 26.8% 83.9%;
+    --input: 213 26.8% 83.9%;
+    --primary: 224 76.3% 48%;
+    --primary-foreground: 0 0% 100%;
+    --accent: 214 31.8% 91.4%;
+    --accent-foreground: 222 47.4% 11.2%;
+    --ring: 224 76.3% 48%;
+    --card-foreground: 222 47.4% 11.2%;
+    --popover-foreground: 222 47.4% 11.2%;
+    --secondary-foreground: 222 47.4% 11.2%;
+  }
+  html[data-theme='solar-amber'] {
+    --background: 36 29.4% 6.7%;
+    --foreground: 48 96.5% 88.8%;
+    --card: 33 33.3% 10.6%;
+    --popover: 36 29.4% 6.7%;
+    --inset: 36 34.9% 8.4%;
+    --secondary: 33 33.3% 12.9%;
+    --muted: 33 33.3% 12.9%;
+    --muted-foreground: 37 46.8% 60.2%;
+    --border: 33 33.3% 19.4%;
+    --input: 33 34.5% 21.6%;
+    --primary: 38 92.1% 50.2%;
+    --primary-foreground: 36 29.4% 6.7%;
+    --accent: 33 33.3% 12.9%;
+    --accent-foreground: 48 96.5% 88.8%;
+    --ring: 38 92.1% 50.2%;
+    --card-foreground: 48 96.5% 88.8%;
+    --popover-foreground: 48 96.5% 88.8%;
+    --secondary-foreground: 48 96.5% 88.8%;
+  }
+  html[data-theme='cyber-emerald'] {
+    --background: 120 33.3% 2.4%;
+    --foreground: 141 84.2% 92.5%;
+    --card: 126 33.3% 5.9%;
+    --popover: 120 33.3% 2.4%;
+    --inset: 133 39.1% 4.5%;
+    --secondary: 127 37.5% 9.4%;
+    --muted: 127 37.5% 9.4%;
+    --muted-foreground: 140 42.2% 60%;
+    --border: 131 43.6% 15.3%;
+    --input: 128 43.4% 19.4%;
+    --primary: 142 70.6% 45.3%;
+    --primary-foreground: 120 33.3% 2.4%;
+    --accent: 127 37.5% 9.4%;
+    --accent-foreground: 141 84.2% 92.5%;
+    --ring: 142 70.6% 45.3%;
+    --card-foreground: 141 84.2% 92.5%;
+    --popover-foreground: 141 84.2% 92.5%;
+    --secondary-foreground: 141 84.2% 92.5%;
+  }
+  html[data-theme='warm-terracotta'] {
+    --background: 15 18.2% 8.6%;
+    --foreground: 33 100% 96.5%;
+    --card: 16 17.5% 12.4%;
+    --popover: 15 18.2% 8.6%;
+    --inset: 18 20% 9.8%;
+    --secondary: 17 17.9% 15.3%;
+    --muted: 17 17.9% 15.3%;
+    --muted-foreground: 17 29.4% 70%;
+    --border: 15 16.9% 23.1%;
+    --input: 16 17.6% 25.7%;
+    --primary: 25 95% 53.1%;
+    --primary-foreground: 15 18.2% 8.6%;
+    --accent: 17 17.9% 15.3%;
+    --accent-foreground: 33 100% 96.5%;
+    --ring: 25 95% 53.1%;
+    --card-foreground: 33 100% 96.5%;
+    --popover-foreground: 33 100% 96.5%;
+    --secondary-foreground: 33 100% 96.5%;
   }
 }
 

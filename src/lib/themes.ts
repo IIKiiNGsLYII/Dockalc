@@ -32,10 +32,10 @@ export const THEMES: CalculatorTheme[] = [
       displayBg: 'bg-[#F8FAFC] border-[#CBD5E1]',
       displayText: 'text-[#0F172A]',
       displayDim: 'text-[#475569]',
-      keyNum: 'bg-[#F1F5F9] hover:bg-[#CBD5E1] text-[#0F172A] border-[#CBD5E1] font-bold shadow-xs',
+      keyNum: 'bg-[#F1F5F9] hover:bg-[#CBD5E1] text-[#0F172A] border-[#CBD5E1] font-semibold shadow-xs',
       keyOp: 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white border-[#1E40AF] font-bold shadow-xs',
-      keyFn: 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border-[#CBD5E1] font-bold shadow-xs',
-      keyEqual: 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white border-[#1E40AF] font-bold shadow-xs',
+      keyFn: 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border-[#CBD5E1] font-semibold shadow-xs',
+      keyEqual: 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white border-[#1D4ED8] font-bold shadow-xs',
       keyActive: 'ring-2 ring-[#1D4ED8]',
       border: 'border-[#CBD5E1]',
       accent: 'text-[#1D4ED8]'
@@ -51,11 +51,11 @@ export const THEMES: CalculatorTheme[] = [
       card: 'bg-[#241C12] border-[#423321]',
       displayBg: 'bg-[#100C07] border-[#523F27]',
       displayText: 'text-[#F59E0B]',
-      displayDim: 'text-[#925C13]',
-      keyNum: 'bg-[#2C2216] hover:bg-[#3D3020] text-[#FEF3C7] border-[#4A3924]',
-      keyOp: 'bg-[#D97706] hover:bg-[#B45309] text-[#16120C] font-semibold border-[#FBBF24]',
-      keyFn: 'bg-[#1D170E] hover:bg-[#2C2216] text-[#D97706] border-[#423321]',
-      keyEqual: 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C] font-bold border-[#FCD34D]',
+      displayDim: 'text-[#B7791F]',
+      keyNum: 'bg-[#2C2216] hover:bg-[#3D3020] text-[#FEF3C7] border-[#4A3924] font-semibold shadow-xs',
+      keyOp: 'bg-[#D97706] hover:bg-[#B45309] text-[#16120C] border-[#FBBF24] font-bold shadow-xs',
+      keyFn: 'bg-[#1D170E] hover:bg-[#2C2216] text-[#D97706] border-[#423321] font-semibold shadow-xs',
+      keyEqual: 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C] border-[#FCD34D] font-bold shadow-xs',
       keyActive: 'ring-2 ring-[#F59E0B]',
       border: 'border-[#423321]',
       accent: 'text-[#F59E0B]'
@@ -71,11 +71,11 @@ export const THEMES: CalculatorTheme[] = [
       card: 'bg-[#0A140B] border-[#163319]',
       displayBg: 'bg-[#020502] border-[#16401B]',
       displayText: 'text-[#22C55E]',
-      displayDim: 'text-[#15803D]',
-      keyNum: 'bg-[#0F2111] hover:bg-[#153319] text-[#86EFAC] border-[#1C4722]',
-      keyOp: 'bg-[#16A34A] hover:bg-[#22C55E] text-[#040804] font-bold border-[#4ADE80]',
-      keyFn: 'bg-[#0B1A0D] hover:bg-[#0F2412] text-[#4ADE80] border-[#16381C]',
-      keyEqual: 'bg-[#22C55E] hover:bg-[#4ADE80] text-[#040804] font-bold border-[#86EFAC]',
+      displayDim: 'text-[#16A34A]',
+      keyNum: 'bg-[#0F2111] hover:bg-[#153319] text-[#86EFAC] border-[#1C4722] font-semibold shadow-xs',
+      keyOp: 'bg-[#16A34A] hover:bg-[#22C55E] text-[#040804] border-[#4ADE80] font-bold shadow-xs',
+      keyFn: 'bg-[#0B1A0D] hover:bg-[#0F2412] text-[#4ADE80] border-[#16381C] font-semibold shadow-xs',
+      keyEqual: 'bg-[#22C55E] hover:bg-[#4ADE80] text-[#040804] border-[#86EFAC] font-bold shadow-xs',
       keyActive: 'ring-2 ring-[#22C55E]',
       border: 'border-[#16381C]',
       accent: 'text-[#22C55E]'
@@ -92,10 +92,10 @@ export const THEMES: CalculatorTheme[] = [
       displayBg: 'bg-[#130E0D] border-[#54413B]',
       displayText: 'text-[#FED7AA]',
       displayDim: 'text-[#A88277]',
-      keyNum: 'bg-[#2E2420] hover:bg-[#3E312C] text-[#FFF7ED] border-[#4D3C36]',
-      keyOp: 'bg-[#EA580C] hover:bg-[#C2410C] text-white font-semibold border-[#FB923C]',
-      keyFn: 'bg-[#1E1714] hover:bg-[#2E2420] text-[#FB923C] border-[#453631]',
-      keyEqual: 'bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold border-[#FB923C]',
+      keyNum: 'bg-[#2E2420] hover:bg-[#3E312C] text-[#FFF7ED] border-[#4D3C36] font-semibold shadow-xs',
+      keyOp: 'bg-[#EA580C] hover:bg-[#C2410C] text-[#1A1412] border-[#FB923C] font-bold shadow-xs',
+      keyFn: 'bg-[#1E1714] hover:bg-[#2E2420] text-[#FB923C] border-[#453631] font-semibold shadow-xs',
+      keyEqual: 'bg-[#F97316] hover:bg-[#EA580C] text-[#1A1412] border-[#FDBA74] font-bold shadow-xs',
       keyActive: 'ring-2 ring-[#F97316]',
       border: 'border-[#453631]',
       accent: 'text-[#F97316]'
@@ -213,10 +213,10 @@ export function buildCustomTheme(config?: CustomThemeConfig): CalculatorTheme {
       displayBg: 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-display-border,#242830)] shadow-inner',
       displayText: 'text-[var(--theme-display-text,#f4f4f5)]',
       displayDim: 'text-[var(--theme-display-dim,#a1a1aa)]',
-      keyNum: 'bg-[var(--theme-key-num,#23262d)] hover:bg-[var(--theme-key-num-hover,#2e323b)] text-[var(--theme-key-num-text,#f4f4f5)] border-[var(--theme-border,#363b46)]',
-      keyOp: 'bg-[var(--theme-accent,#3b82f6)] hover:bg-[var(--theme-accent-hover,#60a5fa)] text-[var(--theme-accent-text,#ffffff)] border-white/20',
-      keyFn: 'bg-[var(--theme-key-fn,#1a1d22)] hover:bg-[var(--theme-key-fn-hover,#252931)] text-[var(--theme-accent,#60a5fa)] border-[var(--theme-border,#303642)]',
-      keyEqual: 'bg-[var(--theme-accent,#3b82f6)] hover:bg-[var(--theme-accent-hover,#60a5fa)] text-[var(--theme-accent-text,#ffffff)] font-bold border-white/30',
+      keyNum: 'bg-[var(--theme-key-num,#23262d)] hover:bg-[var(--theme-key-num-hover,#2e323b)] text-[var(--theme-key-num-text,#f4f4f5)] border-[var(--theme-border,#363b46)] font-semibold shadow-xs',
+      keyOp: 'bg-[var(--theme-accent,#3b82f6)] hover:bg-[var(--theme-accent-hover,#60a5fa)] text-[var(--theme-accent-text,#ffffff)] border-white/20 font-bold shadow-xs',
+      keyFn: 'bg-[var(--theme-key-fn,#1a1d22)] hover:bg-[var(--theme-key-fn-hover,#252931)] text-[var(--theme-accent,#60a5fa)] border-[var(--theme-border,#303642)] font-semibold shadow-xs',
+      keyEqual: 'bg-[var(--theme-accent-hover,#60a5fa)] hover:bg-[var(--theme-accent,#3b82f6)] text-[var(--theme-accent-text,#ffffff)] border-white/30 font-bold shadow-xs',
       keyActive: 'ring-2 ring-[var(--theme-accent,#3b82f6)]',
       border: 'border-[var(--theme-border,#2d3139)]',
       accent: 'text-[var(--theme-accent,#3b82f6)]',
@@ -225,3 +225,86 @@ export function buildCustomTheme(config?: CustomThemeConfig): CalculatorTheme {
 }
 
 
+
+// ---------------------------------------------------------------------------
+// Shared color tokens
+// ---------------------------------------------------------------------------
+
+const TOKEN_NAMES = [
+  'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'inset',
+  'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent', 'accent-foreground',
+  'border', 'input', 'primary', 'primary-foreground', 'ring',
+] as const;
+
+/** Shared color tokens (as "H S% L%") for a Custom theme, mirroring getCustomThemeStyles. */
+export function getCustomThemeTokens(config?: CustomThemeConfig): Record<string, string> {
+  const h = config?.hue ?? 217;
+  const s = config?.saturation ?? 90;
+  const l = config?.lightness ?? 60;
+  const dark = config?.mode !== 'light';
+  const fg = dark ? `${h} 20% 96%` : `${h} 25% 12%`;
+  return {
+    background: `${h} 12% ${dark ? 8 : 95}%`,
+    foreground: fg,
+    card: `${h} 12% ${dark ? 14 : 99}%`,
+    'card-foreground': fg,
+    popover: `${h} 12% ${dark ? 10 : 99}%`,
+    'popover-foreground': fg,
+    inset: `${h} 14% ${dark ? 10 : 96}%`,
+    secondary: `${h} 14% ${dark ? 19 : 92}%`,
+    'secondary-foreground': fg,
+    muted: `${h} 14% ${dark ? 17 : 93}%`,
+    'muted-foreground': dark ? `${h} 20% 68%` : `${h} 25% 32%`,
+    accent: `${h} 18% ${dark ? 22 : 88}%`,
+    'accent-foreground': fg,
+    border: `${h} 18% ${dark ? 24 : 82}%`,
+    input: `${h} 18% ${dark ? 28 : 78}%`,
+    primary: `${h} ${s}% ${l}%`,
+    'primary-foreground': l > 65 ? '222 47% 11%' : '0 0% 100%',
+    ring: `${h} ${s}% ${l}%`,
+  };
+}
+
+/**
+ * Points the whole document (including dialogs and toasts rendered outside the app
+ * container) at the active theme's shared color tokens, defined in index.css.
+ */
+export function applyThemeTokens(themeId: string, customConfig?: CustomThemeConfig): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.dataset.theme = themeId;
+  const light = themeId === 'nordic-light' || (themeId === 'custom' && customConfig?.mode === 'light');
+  root.style.colorScheme = light ? 'light' : 'dark';
+  // Tailwind `dark:` variants follow the theme too.
+  root.classList.toggle('dark', !light);
+  if (themeId === 'custom') {
+    const tokens = getCustomThemeTokens(customConfig);
+    for (const name of TOKEN_NAMES) root.style.setProperty(`--${name}`, tokens[name]);
+  } else {
+    for (const name of TOKEN_NAMES) root.style.removeProperty(`--${name}`);
+  }
+}
+
+/** Display text colors per theme (main digits and secondary labels), as CSS variables. */
+const DISPLAY_COLORS: Record<string, { text: string; dim: string }> = {
+  'dockalc-dark': { text: '#F4F4F5', dim: '#A1A1AA' },
+  'nordic-light': { text: '#0F172A', dim: '#475569' },
+  'solar-amber': { text: '#F59E0B', dim: '#B7791F' },
+  'cyber-emerald': { text: '#22C55E', dim: '#16A34A' },
+  'warm-terracotta': { text: '#FED7AA', dim: '#A88277' },
+  custom: { text: 'var(--theme-display-text, #f4f4f5)', dim: 'var(--theme-display-dim, #a1a1aa)' },
+};
+
+export function getDisplayColorVars(themeId: string): React.CSSProperties {
+  const c = DISPLAY_COLORS[themeId] ?? DISPLAY_COLORS['dockalc-dark'];
+  return { '--display-text': c.text, '--display-dim': c.dim } as React.CSSProperties;
+}
+
+/** Small color previews for the theme picker: background, number key, operator key, display text. */
+export const THEME_SWATCHES: Record<string, [string, string, string, string]> = {
+  'dockalc-dark': ['#18181B', '#2D2E35', '#2563EB', '#F4F4F5'],
+  'nordic-light': ['#F1F5F9', '#FFFFFF', '#1D4ED8', '#0F172A'],
+  'solar-amber': ['#16120C', '#2C2216', '#D97706', '#F59E0B'],
+  'cyber-emerald': ['#040804', '#0F2111', '#16A34A', '#22C55E'],
+  'warm-terracotta': ['#1A1412', '#2E2420', '#EA580C', '#FED7AA'],
+};

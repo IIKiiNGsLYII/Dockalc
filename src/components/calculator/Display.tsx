@@ -1,3 +1,4 @@
+import { getDisplayColorVars } from '@/lib/themes';
 import React, { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import type {
@@ -163,14 +164,9 @@ export const Display: React.FC<DisplayProps> = ({
     <div className="flex flex-col gap-1 w-full">
       {/* Calculation Display Shell (Switches to clean light mode with matching text in Nordic theme) */}
       <div
+        style={getDisplayColorVars(theme.id)}
         className={`relative ${cornerClasses.card} p-3 sm:p-3.5 border transition-all ${
-          isNordic
-            ? 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1] shadow-inner'
-            : theme.id === 'dockalc-dark'
-            ? 'bg-[#19191C] text-[#F4F4F5] border-[#2E2E34] shadow-inner'
-            : theme.id === 'custom'
-            ? 'bg-[var(--theme-display-bg)] text-[var(--theme-display-text)] border-[var(--theme-display-border)] shadow-inner'
-            : 'bg-[#0A0D14] text-white border-white/10 shadow-inner'
+          `${theme.classes.displayBg} ${theme.classes.displayText} shadow-inner`
         } ${
           settings.funMatrixGlow
             ? 'shadow-[0_0_24px_rgba(59,130,246,0.35)] ring-1 ring-primary/50'
@@ -192,7 +188,7 @@ export const Display: React.FC<DisplayProps> = ({
                         ? 'bg-primary text-primary-foreground shadow-xs'
                         : isNordic
                         ? 'text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
-                        : 'text-white/40 hover:text-white'
+                        : 'text-[var(--display-dim)] hover:text-[var(--display-text)]'
                     }`}
                   >
                     {b}
@@ -200,7 +196,7 @@ export const Display: React.FC<DisplayProps> = ({
                 ))}
               </div>
             ) : (
-              <span className={`text-xs font-mono font-semibold tracking-wider uppercase ${isNordic ? 'text-[#475569]' : 'text-white/50'}`}>
+              <span className={`text-xs font-mono font-semibold tracking-wider uppercase ${isNordic ? 'text-[#475569]' : 'text-[var(--display-dim)]'}`}>
                 {mode === 'scientific' ? angleUnit : 'DEC'}
               </span>
             )}
@@ -212,7 +208,7 @@ export const Display: React.FC<DisplayProps> = ({
                 className={`px-1.5 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer ${
                   isNordic
                     ? 'bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0F172A]'
-                    : 'bg-white/10 hover:bg-white/20 text-white/80'
+                    : 'bg-white/10 hover:bg-white/20 text-[var(--display-text)]'
                 }`}
                 title="Cycle angle unit (DEG, RAD, GRAD)"
               >
@@ -223,17 +219,7 @@ export const Display: React.FC<DisplayProps> = ({
             {settings.rpnMode && (
               <span
                 className={`px-1.5 py-0.2 rounded text-[10px] font-bold border transition-colors ${
-                  isNordic
-                    ? 'bg-[#E2E8F0] text-[#1D4ED8] border-[#CBD5E1]'
-                    : theme.id === 'dockalc-dark'
-                    ? 'bg-[#2563EB]/20 text-[#60A5FA] border-[#3B82F6]/40'
-                    : theme.id === 'warm-terracotta'
-                    ? 'bg-[#EA580C]/20 text-[#FB923C] border-[#FB923C]/40'
-                    : theme.id === 'solar-amber'
-                    ? 'bg-[#F59E0B]/20 text-[#F59E0B] border-[#F59E0B]/40'
-                    : theme.id === 'cyber-emerald'
-                    ? 'bg-[#22C55E]/20 text-[#4ADE80] border-[#22C55E]/40'
-                    : 'bg-primary/20 text-primary border-primary/40'
+                  'bg-primary/20 text-primary border-primary/40'
                 }`}
                 title={`RPN Mode active${rpnStack ? ` (Stack count: ${rpnStack.length})` : ''}`}
               >
@@ -291,7 +277,7 @@ export const Display: React.FC<DisplayProps> = ({
             className={`p-1 rounded transition-colors cursor-pointer ${
               isNordic
                 ? 'text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
-                : 'text-white/40 hover:text-white hover:bg-white/10'
+                : 'text-[var(--display-dim)] hover:text-[var(--display-text)] hover:bg-white/10'
             }`}
             title="Copy current value to clipboard"
           >
@@ -308,14 +294,14 @@ export const Display: React.FC<DisplayProps> = ({
           <div className={`my-1 min-h-[32px] sm:min-h-[36px] px-2.5 py-1 rounded-lg border flex items-center justify-between select-text transition-all ${
             isNordic
               ? 'border-[#CBD5E1] bg-[#E2E8F0]/80 text-[#0F172A] shadow-xs'
-              : 'border-white/10 bg-white/[0.07] text-white/80 shadow-xs'
+              : 'border-white/10 bg-white/[0.07] text-[var(--display-text)] shadow-xs'
           }`}>
             <span
               style={{ fontSize: `${getEquationLabelFontSizePx(settings.displayFontScale ?? 1.0)}px` }}
               className={`font-mono font-bold uppercase tracking-wider shrink-0 flex items-center select-none ${
                 isNordic
                   ? 'text-[#475569]'
-                  : 'text-white/60'
+                  : 'text-[var(--display-dim)]'
               }`}
             >
               Equation
@@ -323,7 +309,7 @@ export const Display: React.FC<DisplayProps> = ({
             <span
               style={{ fontSize: `${getEquationFontSizePx(settings.displayFontScale ?? 1.0)}px` }}
               className={`font-mono font-medium overflow-x-auto whitespace-nowrap scrollbar-none ml-2 text-right flex-1 ${
-                isNordic ? 'text-[#0F172A]' : 'text-white/95'
+                isNordic ? 'text-[#0F172A]' : 'text-[var(--display-text)]'
               }`}
             >
               {runningEquation || expression || (display !== '0' ? display : '0')}
@@ -333,43 +319,23 @@ export const Display: React.FC<DisplayProps> = ({
 
         {/* Expression Line / RPN Stack View */}
         <div className={`h-4 sm:h-4.5 overflow-x-auto overflow-y-hidden text-right text-[11px] sm:text-xs font-medium whitespace-nowrap scrollbar-none select-text ${
-          isNordic ? 'text-[#64748B]' : 'text-white/40'
+          isNordic ? 'text-[#64748B]' : 'text-[var(--display-dim)]'
         }`}>
           {settings.rpnMode && rpnStack && rpnStack.length > 0 ? (
             <span className="font-mono text-[11px] flex items-center justify-end gap-1.5">
               <span className={`text-[10px] font-bold ${
-                isNordic
-                  ? 'text-[#1D4ED8]'
-                  : theme.id === 'dockalc-dark'
-                  ? 'text-[#60A5FA]'
-                  : theme.id === 'warm-terracotta'
-                  ? 'text-[#FB923C]'
-                  : theme.id === 'solar-amber'
-                  ? 'text-[#F59E0B]'
-                  : theme.id === 'cyber-emerald'
-                  ? 'text-[#4ADE80]'
-                  : 'text-primary'
+                'text-primary'
               }`}>Y:</span>
-              <span className={isNordic ? 'text-[#0F172A] font-semibold' : 'text-white/95 font-semibold'}>
+              <span className={isNordic ? 'text-[#0F172A] font-semibold' : 'text-[var(--display-text)] font-semibold'}>
                 {rpnStack[rpnStack.length - 1]}
               </span>
               {rpnStack.length > 1 && (
                 <>
                   <span className="opacity-30">|</span>
                   <span className={`text-[10px] font-bold opacity-75 ${
-                    isNordic
-                      ? 'text-[#1D4ED8]'
-                      : theme.id === 'dockalc-dark'
-                      ? 'text-[#60A5FA]'
-                      : theme.id === 'warm-terracotta'
-                      ? 'text-[#FB923C]'
-                      : theme.id === 'solar-amber'
-                      ? 'text-[#F59E0B]'
-                      : theme.id === 'cyber-emerald'
-                      ? 'text-[#4ADE80]'
-                      : 'text-primary'
+                    'text-primary'
                   }`}>Z:</span>
-                  <span className={isNordic ? 'text-[#334155]' : 'text-white/75'}>
+                  <span className={isNordic ? 'text-[#334155]' : 'text-[var(--display-text)]'}>
                     {rpnStack[rpnStack.length - 2]}
                   </span>
                 </>
@@ -395,7 +361,7 @@ export const Display: React.FC<DisplayProps> = ({
           className={`flex-1 flex items-center justify-end tracking-tight text-right overflow-x-auto overflow-y-hidden whitespace-nowrap cursor-pointer select-text py-1 my-auto transition-all touch-pan-y ${
             settings.funNumberRoll ? 'animate-in fade-in-50 zoom-in-95 duration-100' : ''
           } ${
-            isNordic ? 'text-[#0F172A]' : 'text-white'
+            isNordic ? 'text-[#0F172A]' : 'text-[var(--display-text)]'
           }`}
         >
           {formattedDisplay}
@@ -406,28 +372,28 @@ export const Display: React.FC<DisplayProps> = ({
           <div className={`flex items-center justify-between gap-1.5 py-1 px-2.5 my-1 rounded-lg border text-[11px] font-mono select-none transition-all ${
             isNordic
               ? 'bg-[#E2E8F0]/90 border-[#CBD5E1] text-[#0F172A] shadow-xs'
-              : 'bg-white/[0.06] border-white/10 text-white shadow-xs'
+              : 'bg-white/[0.06] border-white/10 text-[var(--display-text)] shadow-xs'
           }`}>
             <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none">
               {exactFraction && (
                 <span className="flex items-center gap-1.5 text-primary font-semibold">
-                  <span className={`text-[10px] uppercase tracking-wider font-sans ${isNordic ? 'text-[#475569]' : 'text-white/60'}`}>
+                  <span className={`text-[10px] uppercase tracking-wider font-sans ${isNordic ? 'text-[#475569]' : 'text-[var(--display-dim)]'}`}>
                     Fraction:
                   </span>
                   <span className="font-bold underline decoration-primary/50">{exactFraction.vulgar}</span>
                   {exactFraction.fraction !== exactFraction.vulgar && (
-                    <span className={`text-[10px] ${isNordic ? 'text-[#64748B]' : 'text-white/50'}`}>
+                    <span className={`text-[10px] ${isNordic ? 'text-[#64748B]' : 'text-[var(--display-dim)]'}`}>
                       ({exactFraction.fraction})
                     </span>
                   )}
                 </span>
               )}
               {exactFraction && exactRadical && (
-                <span className={isNordic ? 'text-[#94A3B8]' : 'text-white/20'}>|</span>
+                <span className={isNordic ? 'text-[#94A3B8]' : 'text-[var(--display-dim)] opacity-50'}>|</span>
               )}
               {exactRadical && (
                 <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                  <span className={`text-[10px] uppercase tracking-wider font-sans ${isNordic ? 'text-[#475569]' : 'text-white/60'}`}>
+                  <span className={`text-[10px] uppercase tracking-wider font-sans ${isNordic ? 'text-[#475569]' : 'text-[var(--display-dim)]'}`}>
                     Radical:
                   </span>
                   <span className="font-bold">{exactRadical.radical}</span>
@@ -445,7 +411,7 @@ export const Display: React.FC<DisplayProps> = ({
                 className={`px-2 py-0.5 rounded text-[10px] font-sans font-medium transition-colors cursor-pointer border ${
                   isNordic
                     ? 'bg-[#CBD5E1]/60 hover:bg-[#CBD5E1] border-[#94A3B8]/40 text-[#0F172A]'
-                    : 'bg-white/10 hover:bg-white/20 border-white/10 text-white'
+                    : 'bg-white/10 hover:bg-white/20 border-white/10 text-[var(--display-text)]'
                 }`}
                 title="Copy exact representation"
               >
@@ -474,14 +440,14 @@ export const Display: React.FC<DisplayProps> = ({
           <div className={`mt-1 min-h-[32px] sm:min-h-[36px] px-2.5 py-1 rounded-lg border flex items-center justify-between select-text transition-all ${
             isNordic
               ? 'border-[#CBD5E1] bg-[#E2E8F0]/80 text-[#0F172A] shadow-xs'
-              : 'border-white/10 bg-white/[0.07] text-white/80 shadow-xs'
+              : 'border-white/10 bg-white/[0.07] text-[var(--display-text)] shadow-xs'
           }`}>
             <span
               style={{ fontSize: `${getEquationLabelFontSizePx(settings.displayFontScale ?? 1.0)}px` }}
               className={`font-mono font-bold uppercase tracking-wider shrink-0 flex items-center select-none ${
                 isNordic
                   ? 'text-[#475569]'
-                  : 'text-white/60'
+                  : 'text-[var(--display-dim)]'
               }`}
             >
               Equation
@@ -489,7 +455,7 @@ export const Display: React.FC<DisplayProps> = ({
             <span
               style={{ fontSize: `${getEquationFontSizePx(settings.displayFontScale ?? 1.0)}px` }}
               className={`font-mono font-medium overflow-x-auto whitespace-nowrap scrollbar-none ml-2 text-right flex-1 ${
-                isNordic ? 'text-[#0F172A]' : 'text-white/95'
+                isNordic ? 'text-[#0F172A]' : 'text-[var(--display-text)]'
               }`}
             >
               {runningEquation || expression || (display !== '0' ? display : '0')}

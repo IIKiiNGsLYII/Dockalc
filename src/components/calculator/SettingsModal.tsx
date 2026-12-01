@@ -45,7 +45,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { THEMES, hexToHsl, hslToHex } from '@/lib/themes';
+import { THEMES, THEME_SWATCHES, hexToHsl, hslToHex } from '@/lib/themes';
 import {
   DEFAULT_KEY_HOTKEYS,
   type CalculatorSettings,
@@ -292,181 +292,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   // Dynamic Theme Styling: Adapt SettingsModal container, header, tabs, cards, and controls to active theme
-  const isCustom = theme?.id === 'custom';
   const isNordic = theme?.id === 'nordic-light';
-  const isSolar = theme?.id === 'solar-amber';
-  const isCyber = theme?.id === 'cyber-emerald';
-  const isRetroMac = theme?.id === 'retro-mac';
-  const isTerracotta = theme?.id === 'warm-terracotta';
 
+  // Colors come from the active theme's shared tokens (see index.css), so every theme matches.
   const themeClasses = {
-    dialog: isCustom
-      ? 'bg-[var(--theme-bg,#121316)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-2xl'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-2xl'
-      : isSolar
-      ? 'bg-[#16120C] text-[#FEF3C7] border-[#423321] shadow-2xl'
-      : isCyber
-      ? 'bg-[#0A1412] text-[#E6FFFA] border-[#1A3832] shadow-2xl'
-      : isRetroMac
-      ? 'bg-[#D8D8D8] text-[#111111] border-[#999999] shadow-2xl'
-      : isTerracotta
-      ? 'bg-[#1A1412] text-[#FED7AA] border-[#453631] shadow-2xl'
-      : 'bg-[#18181B] text-[#F4F4F5] border-[#333338] shadow-2xl',
-
-    header: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)]/95 border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'bg-[#F8FAFC]/95 border-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#1D170E]/95 border-[#423321]'
-      : isCyber
-      ? 'bg-[#112320]/95 border-[#1A3832]'
-      : isRetroMac
-      ? 'bg-[#E5E5E5]/95 border-[#999999]'
-      : isTerracotta
-      ? 'bg-[#251D1A]/95 border-[#453631]'
-      : 'bg-[#222226]/95 border-[#333338]',
-
-    tabBar: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'bg-[#F1F5F9] border-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#241C12] border-[#423321]'
-      : isCyber
-      ? 'bg-[#0E1C19] border-[#1A3832]'
-      : isRetroMac
-      ? 'bg-[#C8C8C8] border-[#999999]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631]'
-      : 'bg-[#19191C] border-[#2E2E34]',
-
-    tabActive: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-xs font-bold'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-xs font-bold'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#FEF3C7] border-[#523F27] shadow-xs font-bold'
-      : isCyber
-      ? 'bg-[#142B27] text-[#E6FFFA] border-[#204941] shadow-xs font-bold'
-      : isRetroMac
-      ? 'bg-[#F0F0F0] text-[#111111] border-[#888888] shadow-xs font-bold'
-      : isTerracotta
-      ? 'bg-[#352520] text-[#FED7AA] border-[#EA580C] shadow-xs font-bold'
-      : 'bg-[#27272A] text-[#F4F4F5] border-[#3F3F46] shadow-xs font-bold',
-
-    tabInactive: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)] hover:text-[var(--theme-display-text,#f4f4f5)] hover:bg-[var(--theme-key-fn,#1a1d22)]'
-      : isNordic
-      ? 'text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
-      : isSolar
-      ? 'text-[#D97706]/75 hover:text-[#FEF3C7] hover:bg-[#2C2216]'
-      : isCyber
-      ? 'text-[#10B981]/70 hover:text-[#E6FFFA] hover:bg-[#142B27]'
-      : isRetroMac
-      ? 'text-[#555555] hover:text-[#111111] hover:bg-[#DDDDDD]'
-      : isTerracotta
-      ? 'text-[#A88277] hover:text-[#FED7AA] hover:bg-[#251D1A]'
-      : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#27272A]',
-
-    card: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#1D170E] border-[#423321] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#112320] border-[#1A3832] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#E5E5E5] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#251D1A] border-[#453631] text-[#FED7AA]'
-      : 'bg-[#222226] border-[#333338] text-[#F4F4F5]',
-
-    subCard: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'bg-[#FFFFFF] border-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#100C07] border-[#423321]'
-      : isCyber
-      ? 'bg-[#08100E] border-[#1A3832]'
-      : isRetroMac
-      ? 'bg-[#DCDCDC] border-[#999999]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631]'
-      : 'bg-[#19191C] border-[#2E2E34]',
-
-    input: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-display-border,#242830)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#100C07] border-[#523F27] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#08100E] border-[#204941] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#FFFFFF] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631] text-[#FED7AA]'
-      : 'bg-[#19191C] border-[#2E2E34] text-[#F4F4F5]',
-
-    heading: isCustom
-      ? 'text-[var(--theme-display-text,#f4f4f5)] font-bold'
-      : isNordic
-      ? 'text-[#0F172A] font-bold'
-      : isSolar
-      ? 'text-[#FEF3C7] font-bold'
-      : isCyber
-      ? 'text-[#E6FFFA] font-bold'
-      : isRetroMac
-      ? 'text-[#111111] font-bold'
-      : isTerracotta
-      ? 'text-[#FED7AA] font-bold'
-      : 'text-[#F4F4F5] font-bold',
-
-    accent: isCustom
-      ? 'text-[var(--theme-accent,#3b82f6)]'
-      : isNordic
-      ? 'text-[#1D4ED8]'
-      : isSolar
-      ? 'text-[#F59E0B]'
-      : isCyber
-      ? 'text-[#10B981]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#EA580C]'
-      : 'text-[#3B82F6]',
-
-    muted: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)]'
-      : isNordic
-      ? 'text-[#334155] font-medium'
-      : isSolar
-      ? 'text-[#D97706]/80'
-      : isCyber
-      ? 'text-[#10B981]/70'
-      : isRetroMac
-      ? 'text-[#444444]'
-      : isTerracotta
-      ? 'text-[#A88277]'
-      : 'text-muted-foreground',
-
-    border: isCustom
-      ? 'border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'border-[#CBD5E1]'
-      : isSolar
-      ? 'border-[#423321]'
-      : isCyber
-      ? 'border-[#1A3832]'
-      : isRetroMac
-      ? 'border-[#999999]'
-      : isTerracotta
-      ? 'border-[#453631]'
-      : 'border-[#333338]',
+    dialog: 'bg-popover text-popover-foreground border-border shadow-2xl',
+    header: 'bg-card/95 border-border',
+    tabBar: 'bg-inset border-border',
+    tabActive: 'bg-secondary text-foreground border-border shadow-xs font-bold',
+    tabInactive: 'text-muted-foreground hover:text-foreground hover:bg-secondary',
+    card: 'bg-card border-border text-card-foreground',
+    subCard: 'bg-inset border-border text-foreground',
+    input: 'bg-inset border-border text-foreground',
+    heading: 'text-foreground font-bold',
+    accent: 'text-primary',
+    muted: 'text-muted-foreground',
+    border: 'border-border',
   };
 
   const activeCategoryInfo =
@@ -476,7 +317,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         style={customThemeStyle}
-        className={`w-[calc(100%-1.5rem)] sm:max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl p-0 overflow-hidden border ${!isNordic && !isRetroMac ? 'dark' : ''} ${themeClasses.dialog}`}
+        className={`w-[calc(100%-1.5rem)] sm:max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl p-0 overflow-hidden border ${themeClasses.dialog}`}
       >
         {/* Sticky Header with Title and Category Nav Tabs */}
         <div className={`shrink-0 backdrop-blur-sm border-b px-3.5 sm:px-5 pt-3.5 sm:pt-4 pb-3 sm:pb-3.5 ${themeClasses.header}`}>
@@ -489,7 +330,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     alt="Dockalc Logo"
                     className="w-5 h-5 rounded-md object-contain shrink-0"
                   />
-                  <span className="truncate text-sm sm:text-base">Dockcalc Settings</span>
+                  <span className="truncate text-sm sm:text-base">Dockalc Settings</span>
                 </DialogTitle>
               </div>
 
@@ -947,6 +788,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }`}
                       >
                         <div className="flex flex-col min-w-0 flex-1 pr-1.5">
+                          {THEME_SWATCHES[t.id] && (
+                            <div
+                              className="flex items-center gap-1 mb-1.5 p-1 rounded-md border border-border w-fit"
+                              style={{ backgroundColor: THEME_SWATCHES[t.id][0] }}
+                              aria-hidden="true"
+                            >
+                              {THEME_SWATCHES[t.id].slice(1).map((c) => (
+                                <span key={c} className="w-3.5 h-3.5 rounded-sm" style={{ backgroundColor: c }} />
+                              ))}
+                            </div>
+                          )}
                           <span className={`text-xs font-bold leading-snug ${isActive ? themeClasses.accent : themeClasses.heading}`}>{t.name}</span>
                           <span className={`text-[10px] sm:text-[10.5px] ${themeClasses.muted} leading-relaxed break-words whitespace-normal text-pretty mt-0.5`}>
                             {t.description}
@@ -1527,7 +1379,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <button
                           type="button"
                           onClick={() => fireCloverConfetti()}
-                          className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer flex items-center gap-1"
                           title="Preview four-leaf clovers confetti"
                         >
                           <span>🍀 Test Clovers</span>
@@ -1576,7 +1428,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </span>
                       )}
                       {badgeResetStage === 3 && (
-                        <span className="text-red-500 dark:text-red-400 font-semibold flex items-center gap-1.5">
+                        <span className="text-red-500 font-semibold flex items-center gap-1.5">
                           <RotateCcw className={`w-3.5 h-3.5 shrink-0 ${badgeHoldProgress > 0 ? 'animate-spin' : ''}`} />
                           Press and hold the button for 5 continuous seconds to complete reset.
                         </span>
@@ -2225,8 +2077,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     }`}
                   >
                     <Volume2 className="w-5 h-5 text-primary shrink-0" />
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Sound Enabled</span>
-                    <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300">Clicks & Fanfares</span>
+                    <span className="text-xs font-bold text-foreground">Sound Enabled</span>
+                    <span className="text-[10px] font-medium text-muted-foreground">Clicks & Fanfares</span>
                   </button>
 
                   <button
@@ -2242,8 +2094,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     }`}
                   >
                     <VolumeX className="w-5 h-5 text-destructive shrink-0" />
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">No Audio / Mute</span>
-                    <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300">Completely Silent</span>
+                    <span className="text-xs font-bold text-foreground">No Audio / Mute</span>
+                    <span className="text-[10px] font-medium text-muted-foreground">Completely Silent</span>
                   </button>
                 </div>
 
@@ -2303,11 +2155,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               }}
                             >
                               <div className="min-w-0 flex-1">
-                                <div className="text-xs font-bold flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
+                                <div className="text-xs font-bold flex items-center gap-1.5 text-foreground">
                                   <span>{pack.name}</span>
                                   {isSelected && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
                                 </div>
-                                <div className="text-[10.5px] text-slate-600 dark:text-slate-300 font-medium leading-tight mt-0.5">
+                                <div className="text-[10.5px] text-muted-foreground font-medium leading-tight mt-0.5">
                                   {pack.desc}
                                 </div>
                               </div>
@@ -2317,7 +2169,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   e.stopPropagation();
                                   soundFX.playKeyClick(settings.soundVolume, 'equal', pack.id as SoundProfile);
                                 }}
-                                className="px-2 py-1 rounded-md text-[10px] font-bold bg-muted hover:bg-muted/80 text-slate-900 dark:text-slate-100 border border-border/80 shrink-0 cursor-pointer"
+                                className="px-2 py-1 rounded-md text-[10px] font-bold bg-muted hover:bg-muted/80 text-foreground border border-border/80 shrink-0 cursor-pointer"
                                 title="Audition sound"
                               >
                                 Test

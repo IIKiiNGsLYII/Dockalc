@@ -433,15 +433,14 @@ function fireMathRunes(themeId?: string) {
       document.querySelector('[data-theme="cyber-emerald"]') !== null
     ));
 
-  const isLight = detectedTheme === 'nordic-light' || detectedTheme === 'retro-mac' ||
+  const isLight = detectedTheme === 'nordic-light' ||
     (typeof document !== 'undefined' && (
       document.body.classList.contains('light-theme') ||
-      document.querySelector('[data-theme="nordic-light"]') !== null ||
-      document.querySelector('[data-theme="retro-mac"]') !== null
+      document.querySelector('[data-theme="nordic-light"]') !== null
     ));
 
   // Determine palette strictly per user specification
-  // Math runes style confetti needs to be white when it is on all but the light theme (nordic-light or retro-mac)
+  // Math runes style confetti needs to be white when it is on all but the light theme (nordic-light)
   let runesPalette: string[];
   if (isLight) {
     // Dark/black runes strictly on the light theme

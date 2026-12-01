@@ -629,25 +629,9 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
                   isSelected
                     ? isNordic
                       ? 'bg-[#2563EB] text-white border-[#1D4ED8] shadow-xs'
-                      : theme.id === 'dockalc-dark'
-                      ? 'bg-[#3B82F6] text-white border-[#60A5FA] shadow-xs'
-                      : theme.id === 'warm-terracotta'
-                      ? 'bg-[#EA580C] text-white border-[#FB923C] shadow-xs'
-                      : theme.id === 'solar-amber'
-                      ? 'bg-[#F59E0B] text-[#16120C] border-[#FCD34D] shadow-xs'
-                      : theme.id === 'cyber-emerald'
-                      ? 'bg-[#22C55E] text-[#040804] border-[#86EFAC] shadow-xs'
                       : 'bg-primary text-primary-foreground border-primary shadow-xs'
                     : isNordic
                     ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#475569] border-[#CBD5E1]'
-                    : theme.id === 'dockalc-dark'
-                    ? 'bg-[#1E1E22] hover:bg-[#27272A] text-[#9CA3AF] border-[#36363C]'
-                    : theme.id === 'warm-terracotta'
-                    ? 'bg-[#251D1A] hover:bg-[#2E2420] text-[#D1C7BD] border-[#453631]'
-                    : theme.id === 'solar-amber'
-                    ? 'bg-[#241C12] hover:bg-[#2C2216] text-[#D8CCA8] border-[#423321]'
-                    : theme.id === 'cyber-emerald'
-                    ? 'bg-[#0A140B] hover:bg-[#0F2111] text-[#9CA89E] border-[#16381C]'
                     : 'bg-card/70 hover:bg-muted text-muted-foreground border-border/60'
                 }`}
                 title={cat.description}
@@ -719,14 +703,6 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
         className={`p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border transition-all ${cornerClasses.card} ${
           isNordic
             ? 'bg-[#FFFFFF] border-[#CBD5E1] shadow-xs'
-            : theme.id === 'dockalc-dark'
-            ? 'bg-[#18181B] border-[#27272A] shadow-xs'
-            : theme.id === 'warm-terracotta'
-            ? 'bg-[#1D1714] border-[#362B26] shadow-xs'
-            : theme.id === 'solar-amber'
-            ? 'bg-[#1B150E] border-[#332717] shadow-xs'
-            : theme.id === 'cyber-emerald'
-            ? 'bg-[#060D07] border-[#0E2413] shadow-xs'
             : 'bg-card border-border/80 shadow-xs'
         }`}
       >
@@ -857,14 +833,6 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
               className={`flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer shrink-0 ${
                 isNordic
                   ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#1D4ED8] border-[#CBD5E1]'
-                  : theme.id === 'dockalc-dark'
-                  ? 'bg-[#27272A] hover:bg-[#323236] text-[#93C5FD] border-[#3F3F46]'
-                  : theme.id === 'warm-terracotta'
-                  ? 'bg-[#2E2420] hover:bg-[#3E312C] text-[#FED7AA] border-[#4D3C36]'
-                  : theme.id === 'solar-amber'
-                  ? 'bg-[#2C2216] hover:bg-[#3D3020] text-[#FEF3C7] border-[#4A3924]'
-                  : theme.id === 'cyber-emerald'
-                  ? 'bg-[#0F2111] hover:bg-[#153319] text-[#86EFAC] border-[#1C4722]'
                   : 'bg-muted/60 hover:bg-muted text-primary border-border/60'
               }`}
               title="Swap source and target units (Hotkey: S)"
@@ -919,14 +887,6 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
                 className={`w-full py-1 sm:py-1.5 px-2.5 rounded-lg sm:rounded-xl border font-mono font-bold text-sm xs:text-base sm:text-lg text-right overflow-x-auto whitespace-nowrap scrollbar-none cursor-pointer transition-all ${
                   isNordic
                     ? 'bg-[#EBF3FF] text-[#1D4ED8] border-[#93C5FD]'
-                    : theme.id === 'dockalc-dark'
-                    ? 'bg-[#1E293B]/60 text-[#60A5FA] border-[#2563EB]/40'
-                    : theme.id === 'warm-terracotta'
-                    ? 'bg-[#431407]/40 text-[#FB923C] border-[#EA580C]/40'
-                    : theme.id === 'solar-amber'
-                    ? 'bg-[#451A03]/40 text-[#F59E0B] border-[#D97706]/40'
-                    : theme.id === 'cyber-emerald'
-                    ? 'bg-[#052E16]/40 text-[#4ADE80] border-[#16A34A]/40'
                     : 'bg-primary/10 text-primary border-primary/30'
                 }`}
                 title="Click to copy converted result"

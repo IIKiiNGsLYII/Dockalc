@@ -375,211 +375,23 @@ export const VisualFormulaCheatSheetDialog: React.FC<VisualFormulaCheatSheetDial
   theme,
   customThemeStyle,
 }) => {
-  const activeTheme = theme || THEMES[0];
-  const themeId = activeTheme.id;
-  const isCustom = themeId === 'custom';
-  const isNordic = themeId === 'nordic-light';
-  const isSolar = themeId === 'solar-amber';
-  const isCyber = themeId === 'cyber-emerald';
-  const isRetroMac = themeId === 'retro-mac';
-  const isTerracotta = themeId === 'warm-terracotta';
 
+  // Colors come from the active theme's shared tokens (see index.css), so every theme matches.
   const themeClasses = {
-    dialog: isCustom
-      ? 'bg-[var(--theme-bg,#121316)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-2xl'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-2xl'
-      : isSolar
-      ? 'bg-[#16120C] text-[#FEF3C7] border-[#423321] shadow-2xl'
-      : isCyber
-      ? 'bg-[#0A1412] text-[#E6FFFA] border-[#1A3832] shadow-2xl'
-      : isRetroMac
-      ? 'bg-[#D8D8D8] text-[#111111] border-[#999999] shadow-2xl'
-      : isTerracotta
-      ? 'bg-[#1A1412] text-[#FED7AA] border-[#453631] shadow-2xl'
-      : 'bg-[#18181B] text-[#F4F4F5] border-[#333338] shadow-2xl',
-
-    header: isCustom
-      ? 'border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'border-[#CBD5E1]'
-      : isSolar
-      ? 'border-[#423321]'
-      : isCyber
-      ? 'border-[#1A3832]'
-      : isRetroMac
-      ? 'border-[#999999]'
-      : isTerracotta
-      ? 'border-[#453631]'
-      : 'border-border/40',
-
-    search: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] placeholder:text-[var(--theme-display-dim,#a1a1aa)]'
-      : isNordic
-      ? 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1] placeholder:text-[#64748B]'
-      : isSolar
-      ? 'bg-[#241C12] text-[#FEF3C7] border-[#423321] placeholder:text-[#925C13]'
-      : isCyber
-      ? 'bg-[#112320] text-[#E6FFFA] border-[#1A3832] placeholder:text-[#10B981]/50'
-      : isRetroMac
-      ? 'bg-[#ECECEC] text-[#111111] border-[#999999] placeholder:text-[#666666]'
-      : isTerracotta
-      ? 'bg-[#251D1A] text-[#FED7AA] border-[#453631] placeholder:text-[#A88277]'
-      : 'bg-[#222226] text-[#F4F4F5] border-[#333338] placeholder:text-muted-foreground',
-
-    card: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] shadow-xs'
-      : isSolar
-      ? 'bg-[#1D170E] border-[#423321] text-[#FEF3C7] shadow-xs'
-      : isCyber
-      ? 'bg-[#112320] border-[#1A3832] text-[#E6FFFA] shadow-xs'
-      : isRetroMac
-      ? 'bg-[#E5E5E5] border-[#999999] text-[#111111] shadow-xs'
-      : isTerracotta
-      ? 'bg-[#251D1A] border-[#453631] text-[#FED7AA] shadow-xs'
-      : 'bg-[#222226] border-[#333338] text-[#F4F4F5] shadow-xs',
-
-    formulaBox: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)] text-[var(--theme-accent,#3b82f6)]'
-      : isNordic
-      ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#1D4ED8]'
-      : isSolar
-      ? 'bg-[#100C07] border-[#423321] text-[#F59E0B]'
-      : isCyber
-      ? 'bg-[#08100E] border-[#1A3832] text-[#10B981]'
-      : isRetroMac
-      ? 'bg-[#FFFFFF] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631] text-[#F97316]'
-      : 'bg-[#19191C] border-[#2E2E34] text-[#3B82F6]',
-
-    input: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#100C07] border-[#423321] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#08100E] border-[#1A3832] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#FFFFFF] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631] text-[#FED7AA]'
-      : 'bg-[#19191C] border-[#2E2E34] text-[#F4F4F5]',
-
-    badge: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)]/15 text-[var(--theme-accent,#3b82f6)] border-[var(--theme-accent,#3b82f6)]/30'
-      : isNordic
-      ? 'bg-[#1D4ED8]/10 text-[#1D4ED8] border-[#1D4ED8]/25'
-      : isSolar
-      ? 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30'
-      : isCyber
-      ? 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30'
-      : isRetroMac
-      ? 'bg-[#222222]/10 text-[#111111] border-[#222222]/30'
-      : isTerracotta
-      ? 'bg-[#EA580C]/15 text-[#EA580C] border-[#EA580C]/30'
-      : 'bg-primary/10 text-primary border-primary/20',
-
-    accentText: isCustom
-      ? 'text-[var(--theme-accent,#3b82f6)]'
-      : isNordic
-      ? 'text-[#1D4ED8]'
-      : isSolar
-      ? 'text-[#F59E0B]'
-      : isCyber
-      ? 'text-[#10B981]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#EA580C]'
-      : 'text-primary',
-
-    categoryActive: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] text-[var(--theme-accent-text,#ffffff)] font-bold shadow-xs'
-      : isNordic
-      ? 'bg-[#1D4ED8] text-white font-bold shadow-xs'
-      : isSolar
-      ? 'bg-[#F59E0B] text-[#16120C] font-bold shadow-xs'
-      : isCyber
-      ? 'bg-[#10B981] text-[#0A1412] font-bold shadow-xs'
-      : isRetroMac
-      ? 'bg-[#222222] text-white font-bold shadow-xs'
-      : isTerracotta
-      ? 'bg-[#EA580C] text-white font-bold shadow-xs'
-      : 'bg-primary text-primary-foreground font-bold shadow-xs',
-
-    categoryInactive: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-dim,#a1a1aa)] hover:text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#E2E8F0] text-[#475569] hover:text-[#0F172A] hover:bg-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#D97706] hover:text-[#FEF3C7] hover:bg-[#3D3020]'
-      : isCyber
-      ? 'bg-[#142B27] text-[#10B981] hover:text-[#E6FFFA] hover:bg-[#1C3B35]'
-      : isRetroMac
-      ? 'bg-[#CCCCCC] text-[#333333] hover:text-[#111111] hover:bg-[#BBBBBB]'
-      : isTerracotta
-      ? 'bg-[#30211D] text-[#FED7AA]/80 hover:text-[#FED7AA] hover:bg-[#453631]'
-      : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted',
-
-    buttonPrimary: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] hover:bg-[var(--theme-accent-hover,#60a5fa)] text-[var(--theme-accent-text,#ffffff)]'
-      : isNordic
-      ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
-      : isSolar
-      ? 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C]'
-      : isCyber
-      ? 'bg-[#10B981] hover:bg-[#059669] text-[#0A1412]'
-      : isRetroMac
-      ? 'bg-[#222222] hover:bg-[#444444] text-white'
-      : isTerracotta
-      ? 'bg-[#EA580C] hover:bg-[#C2410C] text-white'
-      : 'bg-primary hover:bg-primary/90 text-primary-foreground',
-
-    buttonSecondary: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] hover:bg-[var(--theme-card,#1c1e22)]'
-      : isNordic
-      ? 'bg-[#E2E8F0] text-[#0F172A] border-[#CBD5E1] hover:bg-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#FEF3C7] border-[#423321] hover:bg-[#3D3020]'
-      : isCyber
-      ? 'bg-[#142B27] text-[#E6FFFA] border-[#1A3832] hover:bg-[#1C3B35]'
-      : isRetroMac
-      ? 'bg-[#ECECEC] text-[#111111] border-[#999999] hover:bg-[#DCDCDC]'
-      : isTerracotta
-      ? 'bg-[#30211D] text-[#FED7AA] border-[#453631] hover:bg-[#453631]'
-      : 'bg-muted/60 text-foreground border-border/60 hover:bg-muted',
-
-    mutedText: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)]'
-      : isNordic
-      ? 'text-[#64748B]'
-      : isSolar
-      ? 'text-[#925C13]'
-      : isCyber
-      ? 'text-[#10B981]/70'
-      : isRetroMac
-      ? 'text-[#555555]'
-      : isTerracotta
-      ? 'text-[#A88277]'
-      : 'text-muted-foreground',
-
-    headingText: isCustom
-      ? 'text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'text-[#0F172A]'
-      : isSolar
-      ? 'text-[#FEF3C7]'
-      : isCyber
-      ? 'text-[#E6FFFA]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#FED7AA]'
-      : 'text-foreground',
+    dialog: 'bg-popover text-popover-foreground border-border shadow-2xl',
+    header: 'border-border/40',
+    search: 'bg-card text-foreground border-border placeholder:text-muted-foreground',
+    card: 'bg-card border-border text-card-foreground shadow-xs',
+    formulaBox: 'bg-inset border-border text-primary',
+    input: 'bg-inset border-border text-foreground',
+    badge: 'bg-primary/10 text-primary border-primary/20',
+    accentText: 'text-primary',
+    categoryActive: 'bg-primary text-primary-foreground font-bold shadow-xs',
+    categoryInactive: 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent',
+    buttonPrimary: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs',
+    buttonSecondary: 'bg-secondary text-foreground border-border hover:bg-accent',
+    mutedText: 'text-muted-foreground',
+    headingText: 'text-foreground',
   };
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'geometry' | 'algebra' | 'finance' | 'physics'>('all');
   const [searchQuery, setSearchQuery] = useState('');

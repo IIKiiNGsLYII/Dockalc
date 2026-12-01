@@ -187,14 +187,6 @@ export const Keypad: React.FC<KeypadProps> = ({
           className={`grid grid-cols-4 gap-1.5 p-1 rounded-xl border text-xs font-mono transition-all ${
             isNordic
               ? 'bg-[#F1F5F9] border-[#CBD5E1] shadow-2xs'
-              : theme.id === 'dockalc-dark'
-              ? 'bg-[#1E1E22] border-[#36363C] shadow-2xs'
-              : theme.id === 'warm-terracotta'
-              ? 'bg-[#251D1A] border-[#453631] shadow-2xs'
-              : theme.id === 'solar-amber'
-              ? 'bg-[#241C12] border-[#423321] shadow-2xs'
-              : theme.id === 'cyber-emerald'
-              ? 'bg-[#0A140B] border-[#16381C] shadow-2xs'
               : 'bg-card/80 border-border/60 shadow-2xs'
           }`}
         >
@@ -205,14 +197,6 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} py-1 sm:py-1.5 font-bold transition-all shadow-xs ${
               isNordic
                 ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white border border-[#1E40AF]'
-                : theme.id === 'dockalc-dark'
-                ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#3B82F6]/50'
-                : theme.id === 'warm-terracotta'
-                ? 'bg-[#EA580C] hover:bg-[#C2410C] text-white border border-[#FB923C]'
-                : theme.id === 'solar-amber'
-                ? 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C] border border-[#FCD34D]'
-                : theme.id === 'cyber-emerald'
-                ? 'bg-[#22C55E] hover:bg-[#4ADE80] text-[#040804] border border-[#86EFAC]'
                 : 'bg-primary hover:bg-primary/90 text-primary-foreground border border-primary/50'
             }`}
             title="Push to stack (ENTER)"
@@ -228,14 +212,6 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} py-1 sm:py-1.5 font-semibold transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
               isNordic
                 ? 'bg-[#FFFFFF] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] shadow-2xs'
-                : theme.id === 'dockalc-dark'
-                ? 'bg-[#27272A] hover:bg-[#323236] text-[#93C5FD] border border-[#3F3F46]'
-                : theme.id === 'warm-terracotta'
-                ? 'bg-[#2E2420] hover:bg-[#3E312C] text-[#FED7AA] border border-[#4D3C36]'
-                : theme.id === 'solar-amber'
-                ? 'bg-[#2C2216] hover:bg-[#3D3020] text-[#FEF3C7] border border-[#4A3924]'
-                : theme.id === 'cyber-emerald'
-                ? 'bg-[#0F2111] hover:bg-[#153319] text-[#86EFAC] border border-[#1C4722]'
                 : `${theme.classes.keyFn}`
             }`}
             title="Swap X and Y registers (x⇄y)"
@@ -251,14 +227,6 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} py-1 sm:py-1.5 font-semibold transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
               isNordic
                 ? 'bg-[#FFFFFF] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] shadow-2xs'
-                : theme.id === 'dockalc-dark'
-                ? 'bg-[#27272A] hover:bg-[#323236] text-[#93C5FD] border border-[#3F3F46]'
-                : theme.id === 'warm-terracotta'
-                ? 'bg-[#2E2420] hover:bg-[#3E312C] text-[#FED7AA] border border-[#4D3C36]'
-                : theme.id === 'solar-amber'
-                ? 'bg-[#2C2216] hover:bg-[#3D3020] text-[#FEF3C7] border border-[#4A3924]'
-                : theme.id === 'cyber-emerald'
-                ? 'bg-[#0F2111] hover:bg-[#153319] text-[#86EFAC] border border-[#1C4722]'
                 : `${theme.classes.keyFn}`
             }`}
             title="Roll down stack (R↓)"
@@ -274,14 +242,6 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} py-1 sm:py-1.5 font-semibold transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
               isNordic
                 ? 'bg-[#FFFFFF] hover:bg-rose-50 text-rose-600 border border-[#CBD5E1] shadow-2xs'
-                : theme.id === 'dockalc-dark'
-                ? 'bg-[#27272A] hover:bg-rose-950/40 text-rose-400 hover:text-rose-300 border border-[#3F3F46]'
-                : theme.id === 'warm-terracotta'
-                ? 'bg-[#2E2420] hover:bg-rose-950/40 text-rose-400 hover:text-rose-300 border border-[#4D3C36]'
-                : theme.id === 'solar-amber'
-                ? 'bg-[#2C2216] hover:bg-rose-950/40 text-rose-400 hover:text-rose-300 border border-[#4A3924]'
-                : theme.id === 'cyber-emerald'
-                ? 'bg-[#0F2111] hover:bg-rose-950/40 text-rose-400 hover:text-rose-300 border border-[#1C4722]'
                 : 'bg-destructive/10 hover:bg-destructive/20 text-destructive border border-destructive/30'
             }`}
             title="Drop top element from stack"
