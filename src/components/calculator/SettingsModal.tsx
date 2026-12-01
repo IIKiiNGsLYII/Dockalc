@@ -651,7 +651,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border}`}>
                   <div>
-                    <div className={`text-xs font-semibold ${themeClasses.heading}`}>Accountant Paper Tape (Desktop)</div>
+                    <div className={`text-xs font-semibold ${themeClasses.heading}`}>Accountant Paper Tape</div>
                     <div className={`text-[11px] ${themeClasses.muted}`}>
                       Enable audit roll paper tape view with line annotations and export
                     </div>

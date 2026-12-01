@@ -138,24 +138,23 @@ export const CalculatorPage: React.FC = () => {
   }, [desktop, isCompact]);
   const isExpandedWithHistory = historyOpen && !isCompact;
 
+  // Smallest width each column can be and still work. The calculator column needs
+  // the same room as the window does with History closed (minus the window padding).
+  const calcOnlyMinWidth =
+    calc.mode === 'programmer' ? 410 : calc.mode === 'scientific' ? 390 : calc.mode === 'finance' ? 430 : 360;
+  const CALC_PADDING_X = 28; // p-3.5 on both sides
+  const calcColumnMin = calcOnlyMinWidth - CALC_PADDING_X;
+  const HISTORY_COLUMN_MIN = 270;
+  const SPLITTER_WIDTH = 12;
+  const SPLIT_GAPS = 4; // the splitter sits in the gap, with a little breathing room
+  const EXPANDED_PADDING_X = 32; // p-4 on both sides
+
   // Collision-free minimum scale boundaries per mode and history state
   const minWidth = isCompact
     ? 330
     : isExpandedWithHistory
-    ? calc.mode === 'programmer'
-      ? 780
-      : calc.mode === 'scientific'
-      ? 760
-      : calc.mode === 'finance'
-      ? 780
-      : 740
-    : calc.mode === 'programmer'
-    ? 410
-    : calc.mode === 'scientific'
-    ? 390
-    : calc.mode === 'finance'
-    ? 430
-    : 360;
+    ? calcColumnMin + SPLITTER_WIDTH + SPLIT_GAPS + HISTORY_COLUMN_MIN + EXPANDED_PADDING_X
+    : calcOnlyMinWidth;
 
   const minHeight = isCompact
     ? 525
@@ -242,6 +241,34 @@ export const CalculatorPage: React.FC = () => {
     const numericWeight = weight === 'regular' ? '400' : weight === 'bold' ? '700' : '500';
     document.documentElement.style.setProperty('--app-number-font-weight', numericWeight);
   }, [calc.settings.numberFontWeight, calc.settings.keypadFontWeight]);
+
+  // Drag bar between the calculator and History: sets the same ratio as Settings > Style.
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
+  const handleDividerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const container = splitContainerRef.current;
+    if (!container) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    handle.setPointerCapture(e.pointerId);
+    const rect = container.getBoundingClientRect();
+    const scale = rect.width / container.offsetWidth || 1; // accounts for the font-size zoom
+    const onMove = (ev: PointerEvent) => {
+      const ratio = ((ev.clientX - rect.left) / rect.width) * 100;
+      // Keep both columns at or above their working minimum.
+      const lo = Math.max(45, ((calcColumnMin * scale) / rect.width) * 100);
+      const hi = Math.min(80, 100 - ((HISTORY_COLUMN_MIN + SPLITTER_WIDTH + SPLIT_GAPS) * scale / rect.width) * 100);
+      const next = Math.round(Math.min(Math.max(ratio, lo), Math.max(lo, hi)));
+      if (next !== (calc.settings.tabletRatio || 65)) calc.updateSettings({ tabletRatio: next });
+    };
+    const onUp = () => {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
+  };
 
   const resetWindowSize = () => {
     setWindowSize(null);
@@ -506,31 +533,6 @@ export const CalculatorPage: React.FC = () => {
               <HistoryIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75]" />
             </button>
 
-            {/* Desktop-Only Accountant Paper Tape Button (conditional on settings) */}
-            {!isCompact && calc.settings.showPaperTape !== false && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (!historyOpen) {
-                    setHistoryOpen(true);
-                    setDesktopRightTab('tape');
-                  } else if (desktopRightTab === 'tape') {
-                    setHistoryOpen(false);
-                  } else {
-                    setDesktopRightTab('tape');
-                  }
-                }}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                  historyOpen && desktopRightTab === 'tape'
-                    ? 'bg-primary/20 text-primary font-bold'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                }`}
-                title={historyOpen && desktopRightTab === 'tape' ? 'Hide Paper Tape' : 'Accountant Paper Tape with Annotations & Export'}
-              >
-                <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75]" />
-              </button>
-            )}
-
             {/* Fun Gadgets & Milestones Button */}
             <button
               type="button"
@@ -588,13 +590,13 @@ export const CalculatorPage: React.FC = () => {
         </header>
 
         {/* WINDOW BODY: CALCULATOR + HISTORY */}
-        <div className="flex flex-col md:flex-row gap-3 lg:gap-3.5 items-stretch flex-1 min-h-0 select-text w-full">
+        <div ref={splitContainerRef} className="flex flex-row items-stretch flex-1 min-h-0 select-text w-full">
           <div
             style={{
-              width: isExpandedWithHistory ? `${calc.settings.tabletRatio || 65}%` : '100%',
-              flexBasis: isExpandedWithHistory ? `${calc.settings.tabletRatio || 65}%` : '100%',
+              flex: isExpandedWithHistory ? `0 1 ${calc.settings.tabletRatio || 65}%` : '1 1 100%',
+              minWidth: `${isExpandedWithHistory ? calcColumnMin : 0}px`,
             }}
-            className="flex flex-col gap-2 sm:gap-2.5 h-full min-h-0 flex-1 min-w-[280px] transition-[width,flex-basis] duration-100"
+            className="flex flex-col gap-2 sm:gap-2.5 h-full min-h-0"
           >
             {calc.mode === 'finance' ? (
               <div className="flex-1 min-h-0 flex flex-col overflow-y-auto w-full p-2" onChange={trackFinanceUse}>
@@ -697,11 +699,23 @@ export const CalculatorPage: React.FC = () => {
 
           {isExpandedWithHistory && (
             <div
-              style={{
-                width: `${100 - (calc.settings.tabletRatio || 65)}%`,
-                flexBasis: `${100 - (calc.settings.tabletRatio || 65)}%`,
-              }}
-              className="h-full flex flex-col min-h-0 min-w-[240px] transition-[width,flex-basis] duration-100"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Calculator and History width"
+              aria-valuenow={calc.settings.tabletRatio || 65}
+              onPointerDown={handleDividerPointerDown}
+              style={{ width: `${SPLITTER_WIDTH + SPLIT_GAPS}px` }}
+              className="h-full shrink-0 flex items-center justify-center cursor-col-resize rounded-md hover:bg-primary/15 active:bg-primary/25 transition-colors group touch-none select-none"
+              title="Drag to adjust Calculator vs History width"
+            >
+              <div className="w-1 h-12 rounded-full bg-muted-foreground/30 group-hover:bg-primary transition-colors" />
+            </div>
+          )}
+
+          {isExpandedWithHistory && (
+            <div
+              style={{ flex: '1 1 0%', minWidth: `${HISTORY_COLUMN_MIN}px` }}
+              className="h-full flex flex-col min-h-0"
             >
               {/* Desktop-Only Right Panel Switcher (shown when Paper Tape is enabled in Settings) */}
               {calc.settings.showPaperTape !== false ? (
