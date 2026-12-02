@@ -39,6 +39,20 @@ interface DisplayProps {
   onInsertExact?: (val: string) => void;
 }
 
+// Display text sizes, shared with the live preview in Settings > Style.
+export const getMainFontSizePx = (len: number, scale: number) => {
+  let basePx = 60; // 60px at 100% for short numbers (e.g. '0')
+  if (len > 22) basePx = 24;
+  else if (len > 18) basePx = 28;
+  else if (len > 14) basePx = 35;
+  else if (len > 10) basePx = 42;
+  else if (len > 6) basePx = 50;
+  else if (len > 4) basePx = 55;
+  return Math.round(basePx * (scale || 1.0));
+};
+export const getEquationFontSizePx = (scale: number) => Math.round(16 * (scale || 1.0));
+const getEquationLabelFontSizePx = (scale: number) => Math.round(11 * (scale || 1.0));
+
 export const Display: React.FC<DisplayProps> = ({
   display,
   expression,
@@ -127,27 +141,6 @@ export const Display: React.FC<DisplayProps> = ({
     setCopied(true);
     toast.success('Copied to clipboard', { description: display });
     setTimeout(() => setCopied(false), 1500);
-  };
-
-  const getMainFontSizePx = (len: number, scale: number) => {
-    let basePx = 60; // Exactly 60px base at 100% scale for initial numbers (e.g. '0')
-    if (len > 22) basePx = 24;
-    else if (len > 18) basePx = 28;
-    else if (len > 14) basePx = 35;
-    else if (len > 10) basePx = 42;
-    else if (len > 6) basePx = 50;
-    else if (len > 4) basePx = 55;
-    else basePx = 60;
-
-    return Math.round(basePx * (scale || 1.0));
-  };
-
-  const getEquationFontSizePx = (scale: number) => {
-    return Math.round(16 * (scale || 1.0)); // 16px baseline for equation
-  };
-
-  const getEquationLabelFontSizePx = (scale: number) => {
-    return Math.round(11 * (scale || 1.0)); // 11px baseline for label
   };
 
   const isNordic = theme.id === 'nordic-light';

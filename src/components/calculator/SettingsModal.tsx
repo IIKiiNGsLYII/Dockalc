@@ -62,6 +62,7 @@ import { toast } from 'sonner';
 import { isDesktopApp } from '@/lib/desktop';
 import dockalcLogo from '@/assets/Dockalc_Icon.png';
 import { NUMBER_FONTS, numberFontClass } from '@/lib/fonts';
+import { getEquationFontSizePx, getMainFontSizePx } from './Display';
 
 interface SettingsModalProps {
   open: boolean;
@@ -1728,7 +1729,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div>
                     <span className={`text-xs font-bold ${themeClasses.heading}`}>Display Text Size</span>
                     <p className={`text-[11px] ${themeClasses.muted} mt-0.5`}>
-                      Size of the display numbers only
+                      Size of the numbers in the calculator display. The preview is actual size.
                     </p>
                   </div>
                   <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md border shrink-0 ${themeClasses.accent} ${themeClasses.subCard}`}>
@@ -1758,9 +1759,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
                 <div className={previewBox}>
                   <span className={previewTag}>Preview</span>
-                  {/* Matches the display's size for an 8-character number (50px at 100%) */}
-                  <span className={`leading-none text-foreground whitespace-nowrap ${numFontClass}`} style={{ fontWeight: numWeightPx, fontSize: `${Math.round(50 * (settings.displayFontScale ?? 1))}px` }}>
-                    1,234.56
+                  {/* Same size math as the display, times the window's App Text Size zoom */}
+                  <span className={`flex flex-col items-end leading-none text-foreground whitespace-nowrap ${numFontClass}`} style={{ zoom: settings.fontScale ?? 1 }}>
+                    <span className="text-muted-foreground" style={{ fontSize: `${getEquationFontSizePx(settings.displayFontScale ?? 1)}px` }}>
+                      1,200 + 34.56
+                    </span>
+                    <span className="mt-1" style={{ fontWeight: numWeightPx, fontSize: `${getMainFontSizePx('1,234.56'.length, settings.displayFontScale ?? 1)}px` }}>
+                      1,234.56
+                    </span>
                   </span>
                 </div>
               </div>
