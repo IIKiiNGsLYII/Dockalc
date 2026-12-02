@@ -75,7 +75,7 @@ export interface CalculatorTheme {
   };
 }
 
-export type CalculatorFontStyle = 'montserrat' | 'mono' | 'sans' | 'digital';
+export type CalculatorFontStyle = 'montserrat' | 'mono' | 'sans' | 'digital' | 'roboto-mono' | 'orbitron' | 'manrope' | 'rubik';
 export type KeypadFontWeight = 'regular' | 'medium' | 'bold';
 export type CornerRadiusPreset = 'sharp' | 'subtle' | 'standard' | 'extra' | 'pill';
 

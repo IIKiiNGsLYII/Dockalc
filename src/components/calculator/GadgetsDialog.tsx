@@ -11,7 +11,8 @@ import {
   Coins,
   Sparkles,
   Trophy,
-  RotateCcw,
+  Lightbulb,
+  SkipForward,
   CheckCircle2,
   HelpCircle,
   Play,
@@ -25,6 +26,7 @@ import { ACHIEVEMENTS_LIST, type AchievementItem, getMilestoneProgress } from '@
 import { AchievementBadge } from './AchievementBadge';
 import { fireCelebratoryParticles } from '@/lib/confetti';
 import { MentalMathSprint } from './MentalMathSprint';
+import { hint24, randomSolvableHand } from '@/lib/target24';
 import { THEMES } from '@/lib/themes';
 import { getUserStats } from '@/lib/userStats';
 import type { CalculatorSettings, CalculatorTheme } from '@/types/calculator';
@@ -197,29 +199,18 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
   // TARGET 24 PUZZLE STATE
   // ==========================================
   const target24StartTimeRef = useRef<number>(Date.now());
-  // Pre-vetted solvable 4-card hands for 24 game
-  const SOLVABLE_HANDS = [
-    [1, 3, 4, 6], // 6 / (1 - 3/4) = 24
-    [3, 3, 8, 8], // 8 / (3 - 8/3) = 24
-    [4, 4, 6, 8], // (8 - 6) * 4 * ? -> (8 - 4) * 6
-    [2, 3, 4, 5], // (5 + 3 - 2) * 4 = 24
-    [1, 5, 5, 5], // (5 - 1/5) * 5 = 24
-    [2, 7, 8, 9], // (9 - 7 + 8) * 2 = 24
-    [3, 5, 7, 9], // (7 - 5) * (9 + 3) = 24
-    [2, 4, 6, 8], // 8 + 6 + 4 + 2 = 20, (8*6)/(4-2) = 24
-    [3, 4, 4, 8], // (8 - 4 + 4) * 3 = 24
-    [1, 2, 7, 7], // (7 * 7 - 1) / 2 = 24
-  ];
 
-  const [puzzleCards, setPuzzleCards] = useState<number[]>([1, 3, 4, 6]);
+  const [puzzleCards, setPuzzleCards] = useState<number[]>(randomSolvableHand);
   const [usedCards, setUsedCards] = useState<boolean[]>([false, false, false, false]);
   const [exprInput, setExprInput] = useState<string>('');
   const [feedback, setFeedback] = useState<string>('');
   const [solvedCount, setSolvedCount] = useState<number>(0);
+  const [hint, setHint] = useState<string | null>(null);
+  const [badgeSort, setBadgeSort] = useState<'default' | 'closest'>('default');
 
   const startNew24Hand = () => {
-    const randomHand = SOLVABLE_HANDS[Math.floor(Math.random() * SOLVABLE_HANDS.length)];
-    setPuzzleCards(randomHand);
+    setPuzzleCards(randomSolvableHand());
+    setHint(null);
     setUsedCards([false, false, false, false]);
     setExprInput('');
     setFeedback('');
@@ -263,7 +254,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
         fireCelebratoryParticles('fireworks');
         setFeedback('🎉 Brilliant! You reached 24!');
         const elapsed = (Date.now() - target24StartTimeRef.current) / 1000;
-        if (elapsed <= 10) {
+        if (elapsed <= 10 && !hint) {
           triggerUnlock('speedrunner');
         }
         setSolvedCount((c) => {
@@ -297,7 +288,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
             </DialogTitle>
           </div>
           <DialogDescription className={`text-xs leading-normal pr-4 ${themeClasses.muted}`}>
-            Dice rollers, coin tosses, mental math micro-games, and your calculation milestone badges.
+            Dice, coin flip, quick math games and your badges.
           </DialogDescription>
         </DialogHeader>
 
@@ -431,14 +422,24 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
               <div className={`text-xs ${themeClasses.muted}`}>
                 Combine all 4 numbers with <code className={`font-mono font-bold ${themeClasses.accent}`}>+ - × ÷ ()</code> to equal <span className={`font-bold ${themeClasses.heading}`}>24</span>!
               </div>
-              <button
-                type="button"
-                onClick={startNew24Hand}
-                className={`flex items-center gap-1 text-[11px] font-semibold hover:underline cursor-pointer ${themeClasses.accent}`}
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>New Hand</span>
-              </button>
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setHint(hint24(puzzleCards) ?? 'No hint for this hand')}
+                  className={`flex items-center gap-1 text-[11px] font-semibold hover:underline cursor-pointer ${themeClasses.accent}`}
+                >
+                  <Lightbulb className="w-3 h-3" />
+                  <span>Hint</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={startNew24Hand}
+                  className={`flex items-center gap-1 text-[11px] font-semibold hover:underline cursor-pointer ${themeClasses.accent}`}
+                >
+                  <SkipForward className="w-3 h-3" />
+                  <span>Skip</span>
+                </button>
+              </div>
             </div>
 
             {/* 4 Cards */}
@@ -495,6 +496,12 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
               </button>
             </div>
 
+            {hint && (
+              <div className="text-xs font-semibold p-2 rounded-lg border text-center bg-primary/10 border-primary/30 text-primary">
+                Hint: start with {hint}
+              </div>
+            )}
+
             {feedback && (
               <div
                 className={`text-xs font-semibold p-2 rounded-lg border text-center ${
@@ -543,7 +550,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
                   </span>
                 </div>
                 <div className={`text-[10px] mt-0.5 ${themeClasses.muted}`}>
-                  Unlock more badges through regular calculations, math wonders, and gadgets
+                  Earn badges by calculating, finding fun numbers and playing games
                 </div>
               </div>
               <div className="text-right">
@@ -557,7 +564,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
               {[
                 { id: 'all', label: 'All' },
-                { id: 'calc', label: 'Volume' },
+                { id: 'calc', label: 'Calculations' },
                 { id: 'wonder', label: 'Wonders' },
                 { id: 'mode', label: 'Modes' },
                 { id: 'game', label: 'Gadgets' },
@@ -576,6 +583,16 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
                   {c.label}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setBadgeSort((v) => (v === 'closest' ? 'default' : 'closest'))}
+                className={`ml-auto px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all whitespace-nowrap ${
+                  badgeSort === 'closest' ? themeClasses.chipActive : themeClasses.chipInactive
+                }`}
+                title="Show the badges you're closest to unlocking first"
+              >
+                Closest to unlock
+              </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[55vh] overflow-y-auto pr-1 w-full">
@@ -587,7 +604,16 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
                     (badgeCategoryFilter === 'easter'
                       ? ach.category === 'easter' || Boolean(ach.isSecret)
                       : ach.category === badgeCategoryFilter)
-                ).map((ach) => {
+                )
+                  .map((ach, order) => {
+                    // 0..1 progress for locked badges; unlocked sort last, no-progress just before them.
+                    const p = getMilestoneProgress(ach.id, userStats);
+                    const done = currentUnlocked.includes(ach.id);
+                    const pct = done ? -2 : p && p.target > 0 ? Math.min(p.current / p.target, 0.999) : -1;
+                    return { ach, order, pct };
+                  })
+                  .sort((a, b) => (badgeSort === 'closest' ? b.pct - a.pct || a.order - b.order : a.order - b.order))
+                  .map(({ ach }) => {
                 const unlocked = currentUnlocked.includes(ach.id);
                 const unlockTimestamp = settings?.achievementUnlockedAt?.[ach.id];
                 const unlockDateStr = unlockTimestamp

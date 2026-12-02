@@ -61,6 +61,7 @@ import {
 import { toast } from 'sonner';
 import { isDesktopApp } from '@/lib/desktop';
 import dockalcLogo from '@/assets/Dockalc_Icon.png';
+import { NUMBER_FONTS, numberFontClass } from '@/lib/fonts';
 
 interface SettingsModalProps {
   open: boolean;
@@ -302,8 +303,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     { id: 'pill', label: 'Pill', sub: 'Full', val: 32 },
   ];
   const radiusPx = settings.cornerRadiusPx ?? (settings.cornerRadius === 'sharp' ? 0 : settings.cornerRadius === 'subtle' ? 8 : settings.cornerRadius === 'standard' ? 16 : settings.cornerRadius === 'extra' ? 20 : 32);
-  const numFontClass =
-    settings.fontStyle === 'mono' ? 'font-tech-mono' : settings.fontStyle === 'sans' ? 'font-clean-sans' : settings.fontStyle === 'digital' ? 'font-digital' : 'font-montserrat';
+  const numFontClass = numberFontClass(settings.fontStyle);
   const numWeight = settings.numberFontWeight || settings.keypadFontWeight;
   const numWeightPx = numWeight === 'regular' ? 400 : numWeight === 'bold' ? 700 : 500;
   const previewBox = `flex items-center justify-between gap-3 px-3 py-2 rounded-lg border overflow-hidden bg-inset border-border text-foreground`;
@@ -454,7 +454,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <select
                     value={settings.decimalPlaces}
                     onChange={(e) => onUpdateSettings({ decimalPlaces: parseInt(e.target.value, 10) })}
-                    className={`px-2.5 py-1 rounded-md border text-xs cursor-pointer font-medium ${themeClasses.input}`}
+                    className={`px-2.5 py-1 rounded-md border text-xs cursor-pointer font-bold ${themeClasses.input}`}
                   >
                     <option value={-1}>Auto</option>
                     <option value={4}>4 Decimals</option>
@@ -472,7 +472,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <select
                     value={settings.notation}
                     onChange={(e) => onUpdateSettings({ notation: e.target.value as NotationMode })}
-                    className={`px-2.5 py-1 rounded-md border text-xs cursor-pointer font-medium ${themeClasses.input}`}
+                    className={`px-2.5 py-1 rounded-md border text-xs cursor-pointer font-bold ${themeClasses.input}`}
                   >
                     <option value="normal">Standard</option>
                     <option value="scientific">Scientific (e+N)</option>
@@ -1647,55 +1647,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span>Number Font</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {[
-                    {
-                      id: 'montserrat',
-                      name: 'Modern Sans',
-                      preview: '123,456,789.0',
-                      fontClass: 'font-montserrat',
-                    },
-                    {
-                      id: 'mono',
-                      name: 'Tech Monospace',
-                      preview: '123,456,789.0',
-                      fontClass: 'font-tech-mono',
-                    },
-                    {
-                      id: 'sans',
-                      name: 'Clean UI',
-                      preview: '123,456,789.0',
-                      fontClass: 'font-clean-sans',
-                    },
-                    {
-                      id: 'digital',
-                      name: 'Digital LCD',
-                      preview: '123,456,789.0',
-                      fontClass: 'font-digital',
-                    },
-                  ].map((f) => {
+                <div className="grid grid-cols-4 gap-1.5">
+                  {NUMBER_FONTS.map((f) => {
                     const isActive = (settings.fontStyle || 'montserrat') === f.id;
                     return (
                       <button
                         key={f.id}
                         type="button"
                         onClick={() => {
-                          onUpdateSettings({ fontStyle: f.id as CalculatorFontStyle });
+                          onUpdateSettings({ fontStyle: f.id });
                           toast.success(`Font set to ${f.name}`);
                         }}
-                        className={`flex flex-col p-2.5 rounded-xl border transition-all text-left cursor-pointer ${
+                        className={`flex flex-col items-center gap-0.5 py-1.5 px-1 rounded-lg border transition-all cursor-pointer ${
                           isActive
-                            ? `border-current ring-2 ring-current/30 font-semibold shadow-xs ${themeClasses.card} ${themeClasses.accent}`
-                            : `border-border/60 hover:border-current/40 ${themeClasses.subCard}`
+                            ? 'border-primary ring-1 ring-primary/40 bg-primary/10'
+                            : `border-border/60 hover:border-primary/40 ${themeClasses.subCard}`
                         }`}
+                        title={f.name}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className={`font-bold text-xs ${isActive ? themeClasses.accent : themeClasses.heading}`}>{f.name}</span>
-                          {isActive && <Check className={`w-3.5 h-3.5 ${themeClasses.accent}`} />}
-                        </div>
-                        <span className={`mt-2 text-xs font-semibold tracking-wider ${themeClasses.heading} ${f.fontClass}`}>
-                          {f.preview}
-                        </span>
+                        <span className={`text-base leading-tight ${themeClasses.heading} ${f.fontClass}`}>123.4</span>
+                        <span className={`text-[10px] font-semibold truncate max-w-full ${isActive ? themeClasses.accent : themeClasses.muted}`}>{f.name}</span>
                       </button>
                     );
                   })}
@@ -2016,7 +1987,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="flex items-center justify-between">
                   <div className={`flex items-center gap-2 text-xs font-bold ${themeClasses.heading}`}>
                     <Keyboard className={`w-3.5 h-3.5 ${themeClasses.accent}`} />
-                    <span>Keyboard Shortcuts Cheatsheet</span>
+                    <span>Keyboard Shortcuts</span>
                   </div>
                   {onOpenShortcuts && (
                     <button

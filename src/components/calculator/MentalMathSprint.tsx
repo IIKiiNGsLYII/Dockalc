@@ -3,6 +3,9 @@ import { Play, RotateCcw, Zap, Trophy, Flame, CheckCircle2, XCircle, Timer } fro
 import { recordSprintCompletion } from '@/lib/userStats';
 import type { CalculatorTheme } from '@/types/calculator';
 
+type Difficulty = 'easy' | 'normal' | 'hard';
+const DIFFICULTY_SCALE: Record<Difficulty, number> = { easy: 0.45, normal: 1, hard: 2.5 };
+
 export interface ThemeClassPack {
   bg?: string;
   card?: string;
@@ -68,13 +71,20 @@ export const MentalMathSprint: React.FC<MentalMathSprintProps> = ({
   const [currentQuestion, setCurrentQuestion] = useState<Question>({ text: '', answer: 0 });
   const [userInput, setUserInput] = useState<string>('');
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
-  const [highScore, setHighScore] = useState<number>(() => {
+  const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const scoreKey = (d: Difficulty) => (d === 'normal' ? 'dockcalc_sprint_highscore' : `dockcalc_sprint_highscore_${d}`);
+  const readBest = (d: Difficulty) => {
     try {
-      return parseInt(localStorage.getItem('dockcalc_sprint_highscore') || '0', 10);
+      return parseInt(localStorage.getItem(scoreKey(d)) || '0', 10);
     } catch {
       return 0;
     }
-  });
+  };
+  const [highScore, setHighScore] = useState<number>(() => readBest('normal'));
+  const pickDifficulty = (d: Difficulty) => {
+    setDifficulty(d);
+    setHighScore(readBest(d));
+  };
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const inputRef = useRef<string>('');
@@ -101,8 +111,11 @@ export const MentalMathSprint: React.FC<MentalMathSprintProps> = ({
 
   // Generate diverse, rapid-fire arithmetic challenges
   const generateQuestion = useCallback((): Question => {
-    const ops = ['+', '-', '×', '÷'];
+    // Easy: smaller numbers, no division. Hard: bigger numbers everywhere.
+    const ops = difficulty === 'easy' ? ['+', '-', '×'] : ['+', '-', '×', '÷'];
     const op = ops[Math.floor(Math.random() * ops.length)];
+    const k = DIFFICULTY_SCALE[difficulty];
+    const rnd = (n: number) => Math.floor(Math.random() * Math.max(1, Math.round(n * k)));
 
     let a = 0;
     let b = 0;
@@ -110,28 +123,28 @@ export const MentalMathSprint: React.FC<MentalMathSprintProps> = ({
 
     switch (op) {
       case '+':
-        a = Math.floor(Math.random() * 45) + 6;
-        b = Math.floor(Math.random() * 45) + 6;
+        a = rnd(45) + 6;
+        b = rnd(45) + 6;
         ans = a + b;
         return { text: `${a} + ${b}`, answer: ans };
       case '-':
-        a = Math.floor(Math.random() * 50) + 15;
+        a = rnd(50) + 15;
         b = Math.floor(Math.random() * (a - 4)) + 4;
         ans = a - b;
         return { text: `${a} − ${b}`, answer: ans };
       case '×':
-        a = Math.floor(Math.random() * 11) + 2;
-        b = Math.floor(Math.random() * 11) + 2;
+        a = rnd(11) + 2;
+        b = rnd(11) + 2;
         ans = a * b;
         return { text: `${a} × ${b}`, answer: ans };
       case '÷':
       default:
-        b = Math.floor(Math.random() * 9) + 2;
-        ans = Math.floor(Math.random() * 10) + 2;
+        b = rnd(9) + 2;
+        ans = rnd(10) + 2;
         a = b * ans;
         return { text: `${a} ÷ ${b}`, answer: ans };
     }
-  }, []);
+  }, [difficulty]);
 
   // Start new 30s Sprint
   const startSprint = () => {
@@ -183,7 +196,7 @@ export const MentalMathSprint: React.FC<MentalMathSprintProps> = ({
       if (score > highScore) {
         setHighScore(score);
         try {
-          localStorage.setItem('dockcalc_sprint_highscore', score.toString());
+          localStorage.setItem(scoreKey(difficulty), score.toString());
         } catch {
           // Ignore
         }
@@ -192,15 +205,18 @@ export const MentalMathSprint: React.FC<MentalMathSprintProps> = ({
       // Check milestones
       if (onUnlockMilestone) {
         onUnlockMilestone('sprint-starter');
+        // Score badges need Normal or Hard so Easy can't farm them.
+        if (difficulty !== 'easy') {
         if (maxStreak >= 5) onUnlockMilestone('sprint-streak-5');
         if (correctCount >= 12) onUnlockMilestone('sprint-speed-demon');
         if (score >= 3500) onUnlockMilestone('sprint-centurion');
         if (correctCount >= 1 && totalAttempts === correctCount) {
           onUnlockMilestone('flawless-sprint');
         }
+        }
       }
     }
-  }, [gameState, score, highScore, maxStreak, correctCount, totalAttempts, onUnlockMilestone]);
+  }, [gameState, score, highScore, maxStreak, correctCount, totalAttempts, onUnlockMilestone, difficulty]);
 
   // Check and process Answer
   const evaluateAnswer = useCallback(
@@ -340,8 +356,22 @@ export const MentalMathSprint: React.FC<MentalMathSprintProps> = ({
           <div>
             <h3 className={`font-bold text-base ${tc.heading}`}>30-Second Speed Arithmetic</h3>
             <p className={`text-xs mt-1 max-w-sm ${tc.muted}`}>
-              Solve as many mental math equations as possible before the clock expires! Instant keypad response & bonus time streaks.
+              Answer as many as you can in 30 seconds.
             </p>
+          </div>
+          <div className={`flex gap-1 p-1 rounded-lg border ${tc.subCard} ${tc.border}`}>
+            {(['easy', 'normal', 'hard'] as const).map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => pickDifficulty(d)}
+                className={`px-3 py-1 rounded-md text-xs font-semibold capitalize cursor-pointer transition-colors ${
+                  difficulty === d ? 'bg-primary text-primary-foreground' : `${tc.muted} hover:text-foreground`
+                }`}
+              >
+                {d}
+              </button>
+            ))}
           </div>
           <button
             type="button"

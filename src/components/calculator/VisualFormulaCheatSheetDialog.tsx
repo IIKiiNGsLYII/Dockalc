@@ -22,10 +22,40 @@ import { toast } from 'sonner';
 import { THEMES } from '@/lib/themes';
 import type { CalculatorTheme } from '@/types/calculator';
 
+export type FormulaCategory = 'geometry' | 'algebra' | 'finance' | 'physics' | 'engineering' | 'insurance' | 'everyday';
+
+// Builds a formula card from a plain function of its inputs (in input order).
+const simple = (
+  id: string,
+  name: string,
+  category: FormulaCategory,
+  formulaLaTeX: string,
+  description: string,
+  inputs: VisualFormulaItem['inputs'],
+  fn: (v: number[]) => number,
+  expr: (v: number[]) => string,
+  fmt: (r: number) => string,
+): VisualFormulaItem => ({
+  id,
+  name,
+  category,
+  formulaLaTeX,
+  description,
+  inputs,
+  calculate: (vals) => {
+    const v = inputs.map((i) => vals[i.key] ?? i.defaultValue);
+    const result = fn(v);
+    return { result, expression: expr(v), formattedResult: Number.isFinite(result) ? fmt(result) : 'Undefined' };
+  },
+});
+const n2 = (r: number) => r.toLocaleString(undefined, { maximumFractionDigits: 2 });
+const usd = (r: number) => `$${r.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (r: number) => `${r.toFixed(2)}%`;
+
 export interface VisualFormulaItem {
   id: string;
   name: string;
-  category: 'geometry' | 'algebra' | 'finance' | 'physics';
+  category: FormulaCategory;
   formulaLaTeX: string;
   description: string;
   inputs: {
@@ -356,6 +386,59 @@ export const FORMULA_LIBRARY: VisualFormulaItem[] = [
       };
     },
   },
+  // ENGINEERING
+  simple('stress', 'Stress', 'engineering', 'σ = F / A', 'Force spread over an area.',
+    [{ key: 'F', label: 'Force (F)', defaultValue: 5000, unit: 'N' }, { key: 'A', label: 'Area (A)', defaultValue: 0.02, unit: 'm²' }],
+    ([F, A]) => F / A, ([F, A]) => `${F} / ${A}`, (r) => `${n2(r)} Pa`),
+  simple('fluid-pressure', 'Fluid Pressure at Depth', 'engineering', 'P = ρ · g · h', 'Pressure from a column of fluid.',
+    [{ key: 'rho', label: 'Density (ρ)', defaultValue: 1000, unit: 'kg/m³' }, { key: 'h', label: 'Depth (h)', defaultValue: 10, unit: 'm' }],
+    ([rho, h]) => rho * 9.81 * h, ([rho, h]) => `${rho} * 9.81 * ${h}`, (r) => `${n2(r)} Pa`),
+  simple('torque', 'Torque', 'engineering', 'τ = F · r', 'Turning force at a distance from the pivot.',
+    [{ key: 'F', label: 'Force (F)', defaultValue: 50, unit: 'N' }, { key: 'r', label: 'Lever arm (r)', defaultValue: 0.3, unit: 'm' }],
+    ([F, r]) => F * r, ([F, r]) => `${F} * ${r}`, (r) => `${n2(r)} N·m`),
+  simple('electric-power', 'Electrical Power', 'engineering', 'P = V · I', 'Power used by a circuit.',
+    [{ key: 'V', label: 'Voltage (V)', defaultValue: 120, unit: 'V' }, { key: 'I', label: 'Current (I)', defaultValue: 15, unit: 'A' }],
+    ([V, I]) => V * I, ([V, I]) => `${V} * ${I}`, (r) => `${n2(r)} W`),
+  simple('flow-rate', 'Flow Rate', 'engineering', 'Q = A · v', 'Volume of fluid moving through a pipe.',
+    [{ key: 'A', label: 'Pipe area (A)', defaultValue: 0.05, unit: 'm²' }, { key: 'v', label: 'Velocity (v)', defaultValue: 2, unit: 'm/s' }],
+    ([A, v]) => A * v, ([A, v]) => `${A} * ${v}`, (r) => `${n2(r)} m³/s`),
+  simple('resistors-parallel', 'Resistors in Parallel', 'engineering', 'R = (R₁ · R₂) / (R₁ + R₂)', 'Two resistors side by side. In series, just add them.',
+    [{ key: 'R1', label: 'R₁', defaultValue: 100, unit: 'Ω' }, { key: 'R2', label: 'R₂', defaultValue: 220, unit: 'Ω' }],
+    ([a, b]) => (a * b) / (a + b), ([a, b]) => `(${a} * ${b}) / (${a} + ${b})`, (r) => `${n2(r)} Ω`),
+
+  // INSURANCE & BUSINESS
+  simple('loss-ratio', 'Loss Ratio', 'insurance', 'Loss Ratio = Losses / Premium × 100', 'Share of premium paid out in claims.',
+    [{ key: 'L', label: 'Incurred losses', defaultValue: 65000, unit: '$' }, { key: 'P', label: 'Earned premium', defaultValue: 100000, unit: '$' }],
+    ([L, P]) => (L / P) * 100, ([L, P]) => `${L} / ${P} * 100`, pct),
+  simple('combined-ratio', 'Combined Ratio', 'insurance', 'CR = (Losses + Expenses) / Premium × 100', 'Under 100% means an underwriting profit.',
+    [{ key: 'L', label: 'Incurred losses', defaultValue: 65000, unit: '$' }, { key: 'E', label: 'Expenses', defaultValue: 28000, unit: '$' }, { key: 'P', label: 'Earned premium', defaultValue: 100000, unit: '$' }],
+    ([L, E, P]) => ((L + E) / P) * 100, ([L, E, P]) => `(${L} + ${E}) / ${P} * 100`, pct),
+  simple('rate-per-100', 'Premium from Rate per $100', 'insurance', 'Premium = Coverage / 100 × Rate', 'Premium when the rate is per $100 of coverage.',
+    [{ key: 'C', label: 'Coverage amount', defaultValue: 250000, unit: '$' }, { key: 'R', label: 'Rate per $100', defaultValue: 0.45, unit: '$' }],
+    ([C, R]) => (C / 100) * R, ([C, R]) => `${C} / 100 * ${R}`, usd),
+  simple('profit-margin', 'Profit Margin', 'insurance', 'Margin = (Price − Cost) / Price × 100', 'Profit as a share of the price.',
+    [{ key: 'P', label: 'Price', defaultValue: 150, unit: '$' }, { key: 'C', label: 'Cost', defaultValue: 90, unit: '$' }],
+    ([P, C]) => ((P - C) / P) * 100, ([P, C]) => `(${P} - ${C}) / ${P} * 100`, pct),
+  simple('markup', 'Markup', 'insurance', 'Markup = (Price − Cost) / Cost × 100', 'Profit as a share of the cost.',
+    [{ key: 'P', label: 'Price', defaultValue: 150, unit: '$' }, { key: 'C', label: 'Cost', defaultValue: 90, unit: '$' }],
+    ([P, C]) => ((P - C) / C) * 100, ([P, C]) => `(${P} - ${C}) / ${C} * 100`, pct),
+  simple('break-even', 'Break-Even Units', 'insurance', 'Units = Fixed Costs / (Price − Variable Cost)', 'Sales needed to cover fixed costs.',
+    [{ key: 'F', label: 'Fixed costs', defaultValue: 12000, unit: '$' }, { key: 'P', label: 'Price per unit', defaultValue: 50, unit: '$' }, { key: 'V', label: 'Variable cost per unit', defaultValue: 20, unit: '$' }],
+    ([F, P, V]) => F / (P - V), ([F, P, V]) => `${F} / (${P} - ${V})`, (r) => `${n2(Math.ceil(r))} units`),
+
+  // EVERYDAY
+  simple('tip', 'Tip & Total', 'everyday', 'Total = Bill × (1 + Tip% / 100)', 'Bill including the tip.',
+    [{ key: 'B', label: 'Bill', defaultValue: 64.5, unit: '$' }, { key: 'T', label: 'Tip', defaultValue: 20, unit: '%' }],
+    ([B, T]) => B * (1 + T / 100), ([B, T]) => `${B} * (1 + ${T} / 100)`, usd),
+  simple('sales-tax', 'Price with Sales Tax', 'everyday', 'Total = Price × (1 + Tax% / 100)', 'Price after sales tax.',
+    [{ key: 'P', label: 'Price', defaultValue: 249.99, unit: '$' }, { key: 'T', label: 'Tax rate', defaultValue: 7, unit: '%' }],
+    ([P, T]) => P * (1 + T / 100), ([P, T]) => `${P} * (1 + ${T} / 100)`, usd),
+  simple('unit-price', 'Unit Price', 'everyday', 'Unit Price = Price / Quantity', 'Compare deals by price per item.',
+    [{ key: 'P', label: 'Price', defaultValue: 18.99, unit: '$' }, { key: 'Q', label: 'Quantity', defaultValue: 24 }],
+    ([P, Q]) => P / Q, ([P, Q]) => `${P} / ${Q}`, usd),
+  simple('mpg', 'Miles per Gallon', 'everyday', 'MPG = Miles / Gallons', 'Fuel economy for a trip or tank.',
+    [{ key: 'M', label: 'Miles driven', defaultValue: 342, unit: 'mi' }, { key: 'G', label: 'Gallons used', defaultValue: 12.4, unit: 'gal' }],
+    ([M, G]) => M / G, ([M, G]) => `${M} / ${G}`, (r) => `${n2(r)} MPG`),
 ];
 
 interface VisualFormulaCheatSheetDialogProps {
@@ -393,7 +476,7 @@ export const VisualFormulaCheatSheetDialog: React.FC<VisualFormulaCheatSheetDial
     mutedText: 'text-muted-foreground',
     headingText: 'text-foreground',
   };
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'geometry' | 'algebra' | 'finance' | 'physics'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | FormulaCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValues, setInputValues] = useState<Record<string, Record<string, number>>>(() => {
     const initial: Record<string, Record<string, number>> = {};
@@ -465,7 +548,7 @@ export const VisualFormulaCheatSheetDialog: React.FC<VisualFormulaCheatSheetDial
             </DialogTitle>
           </div>
           <DialogDescription className={`text-xs ${themeClasses.mutedText}`}>
-            Explore standard math, geometry, finance, and physics formulas with live parameter calculations.
+            Fill in a formula, then send the math or the answer to the calculator.
           </DialogDescription>
         </DialogHeader>
 
@@ -477,18 +560,21 @@ export const VisualFormulaCheatSheetDialog: React.FC<VisualFormulaCheatSheetDial
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search formulas (e.g. circle, quadratic, interest, energy)..."
+              placeholder="Search formulas (e.g. circle, loss ratio, tip)..."
               className={`w-full pl-9 pr-3 py-2 text-xs rounded-lg border focus:outline-none focus:ring-1 focus:ring-current ${themeClasses.search}`}
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 pb-1 text-xs">
             {[
               { id: 'all', label: 'All Formulas' },
               { id: 'geometry', label: 'Geometry' },
               { id: 'algebra', label: 'Algebra' },
               { id: 'finance', label: 'Finance' },
               { id: 'physics', label: 'Physics' },
+              { id: 'engineering', label: 'Engineering' },
+              { id: 'insurance', label: 'Insurance & Business' },
+              { id: 'everyday', label: 'Everyday' },
             ].map((cat) => (
               <button
                 key={cat.id}

@@ -11,7 +11,6 @@ import {
   Trophy,
   Sparkles,
   BookOpen,
-  Keyboard,
 } from 'lucide-react';
 import { useCalculator } from '@/hooks/useCalculator';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -22,6 +21,7 @@ import { AccountantPaperTape } from '@/components/calculator/AccountantPaperTape
 import { ShortcutsModal } from '@/components/calculator/ShortcutsModal';
 import { SettingsModal } from '@/components/calculator/SettingsModal';
 import dockalcLogo from '@/assets/Dockalc_Icon.png';
+import { numberFontClass } from '@/lib/fonts';
 import { CustomButtonModal } from '@/components/calculator/CustomButtonModal';
 import { ConvertView } from '@/components/calculator/ConvertView';
 import { FinanceView } from '@/components/calculator/FinanceView';
@@ -382,14 +382,7 @@ export const CalculatorPage: React.FC = () => {
     applyThemeTokens(activeTheme.id, calc.settings.customTheme);
   }, [activeTheme.id, calc.settings.customTheme]);
 
-  const fontClass =
-    calc.settings.fontStyle === 'mono'
-      ? 'font-tech-mono'
-      : calc.settings.fontStyle === 'sans'
-      ? 'font-clean-sans'
-      : calc.settings.fontStyle === 'digital'
-      ? 'font-digital'
-      : 'font-montserrat';
+  const fontClass = numberFontClass(calc.settings.fontStyle);
 
   const weightClass =
     calc.settings.keypadFontWeight === 'regular'
@@ -572,15 +565,6 @@ export const CalculatorPage: React.FC = () => {
               <BookOpen className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[1.75]" />
             </button>
 
-            {/* Keyboard Shortcuts Overlay */}
-            <button
-              type="button"
-              onClick={() => setShortcutsModalOpen(true)}
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer max-[520px]:hidden"
-              title="Keyboard Shortcuts & Programmable Hotkeys (?)"
-            >
-              <Keyboard className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[1.75]" />
-            </button>
 
             {/* Settings */}
             <button

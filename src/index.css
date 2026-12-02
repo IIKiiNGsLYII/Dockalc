@@ -461,6 +461,22 @@
   font-family: 'Chakra Petch', ui-monospace, monospace !important;
 }
 
+.font-roboto-mono {
+  font-family: 'Roboto Mono', ui-monospace, monospace !important;
+}
+
+.font-orbitron {
+  font-family: 'Orbitron', ui-sans-serif, sans-serif !important;
+}
+
+.font-manrope {
+  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif !important;
+}
+
+.font-rubik {
+  font-family: 'Rubik', ui-sans-serif, system-ui, sans-serif !important;
+}
+
 /* Keypad Font Weight Rules that uniformly affect all mode keypad buttons */
 .keypad-weight-regular button.calc-btn,
 .keypad-weight-regular .calc-key,
