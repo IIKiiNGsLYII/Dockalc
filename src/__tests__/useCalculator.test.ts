@@ -223,10 +223,16 @@ describe('operators after functions and brackets', () => {
 });
 
 describe('order of operations', () => {
-  it('Standard mode works left to right like a basic calculator (2 + 3 × 4 = 20)', () => {
+  it('Standard mode multiplies first too (2 + 3 × 4 = 14)', () => {
     const { press, display } = setup();
     press('2', '+', '3', '×', '4', '=');
-    expect(display()).toBe('20');
+    expect(display()).toBe('14');
+  });
+
+  it('Standard mode percent still works after precedence (200 + 10 % = 220)', () => {
+    const { press, display } = setup();
+    press('2', '0', '0', '+', '1', '0', '%', '=');
+    expect(display()).toBe('220');
   });
 
   it('Scientific mode multiplies first (2 + 3 × 4 = 14)', () => {

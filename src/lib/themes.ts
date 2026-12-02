@@ -4,7 +4,7 @@ export const THEMES: CalculatorTheme[] = [
   {
     id: 'dockalc-dark',
     name: 'Modern Dark',
-    description: 'Tactile matte charcoal and neutral deep grey (non-OLED) with electric cobalt accents',
+    description: 'Charcoal with blue accents',
     category: 'dark',
     classes: {
       bg: 'bg-[#18181B]',
@@ -24,7 +24,7 @@ export const THEMES: CalculatorTheme[] = [
   {
     id: 'nordic-light',
     name: 'Studio Light',
-    description: 'Pure minimalist crisp daylight palette with high-contrast dark typography',
+    description: 'Bright and clean light mode',
     category: 'light',
     classes: {
       bg: 'bg-[#F1F5F9]',
@@ -44,7 +44,7 @@ export const THEMES: CalculatorTheme[] = [
   {
     id: 'solar-amber',
     name: 'Vintage Amber',
-    description: 'Warm espresso bronze casing with vacuum fluorescent amber glow',
+    description: 'Dark brown with amber glow',
     category: 'retro',
     classes: {
       bg: 'bg-[#16120C]',
@@ -64,7 +64,7 @@ export const THEMES: CalculatorTheme[] = [
   {
     id: 'cyber-emerald',
     name: 'Cyber Emerald',
-    description: 'Pitch OLED black with high-visibility phosphor emerald green illumination',
+    description: 'True black with green glow',
     category: 'cyber',
     classes: {
       bg: 'bg-[#040804]',
@@ -84,7 +84,7 @@ export const THEMES: CalculatorTheme[] = [
   {
     id: 'warm-terracotta',
     name: 'Warm Terracotta',
-    description: 'Warm dark volcanic stone accented with modern terracotta and peach tones',
+    description: 'Warm stone with orange accents',
     category: 'warm',
     classes: {
       bg: 'bg-[#1A1412]',

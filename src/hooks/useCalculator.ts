@@ -821,8 +821,8 @@ export function useCalculator() {
     const operandReady = !isNewInput || operandReadyRef.current;
     operandReadyRef.current = false;
     if (pendingOp && operandReady && previousValue !== null) {
-      // Scientific mode: hold "2 +" aside while "3 × 4" is worked out first.
-      const usePrecedence = mode === 'scientific';
+      // Standard & Scientific: hold "2 +" aside while "3 × 4" is worked out first.
+      const usePrecedence = mode === 'scientific' || mode === 'standard';
       const bindsTighter =
         opPrecedence(op) > opPrecedence(pendingOp) ||
         (opPrecedence(op) === opPrecedence(pendingOp) && isRightAssociative(op) && isRightAssociative(pendingOp));

@@ -38,7 +38,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'first-step',
     title: 'First Step',
-    description: 'Complete your very first calculation on Dockalc',
+    description: 'Finish your first calculation',
     icon: '🌱',
     category: 'calc',
     tier: 'bronze',
@@ -46,7 +46,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'decade-club',
     title: 'Decade Club',
-    description: 'Execute 10 successful calculations',
+    description: 'Finish 10 calculations',
     icon: '🧮',
     category: 'calc',
     tier: 'bronze',
@@ -54,7 +54,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'quarter-century',
     title: 'Quarter Century',
-    description: 'Execute 25 total calculations on Dockalc',
+    description: 'Finish 25 calculations',
     icon: '⚡',
     category: 'calc',
     tier: 'bronze',
@@ -62,7 +62,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'half-century',
     title: 'Half Century',
-    description: 'Reach 50 calculations across your sessions',
+    description: 'Finish 50 calculations',
     icon: '🧭',
     category: 'calc',
     tier: 'bronze',
@@ -70,7 +70,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'centurion',
     title: 'Centurion',
-    description: 'Execute 100 total calculations on Dockalc',
+    description: 'Finish 100 calculations',
     icon: '🛡️',
     category: 'calc',
     tier: 'bronze',
@@ -78,7 +78,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calculation-maestro',
     title: 'Calculation Maestro',
-    description: 'Perform 250 calculations across your sessions',
+    description: 'Finish 250 calculations',
     icon: '🥇📜',
     category: 'calc',
     tier: 'bronze',
@@ -86,7 +86,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'math-legend',
     title: 'Math Legend',
-    description: 'Reach 500 calculations — a true numbers veteran',
+    description: 'Finish 500 calculations',
     icon: '🏆✨',
     category: 'calc',
     tier: 'bronze',
@@ -94,7 +94,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'grandmaster-1k',
     title: 'Grandmaster',
-    description: 'Surpass 1,000 lifetime calculation evaluations',
+    description: 'Finish 1,000 calculations',
     icon: '🏛️👑',
     category: 'calc',
     tier: 'bronze',
@@ -102,7 +102,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-2k',
     title: 'Calculation Virtuoso',
-    description: 'Surpass 2,000 lifetime calculation evaluations',
+    description: 'Finish 2,000 calculations',
     icon: '⭐💫',
     category: 'calc',
     tier: 'silver',
@@ -110,7 +110,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-5k',
     title: 'Milestone Master',
-    description: 'Execute 5,000 calculations across all your sessions',
+    description: 'Finish 5,000 calculations',
     icon: '🔥🦅',
     category: 'calc',
     tier: 'silver',
@@ -118,7 +118,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-10k',
     title: 'Calculation Titan',
-    description: 'Surpass 10,000 total calculations on Dockcalc',
+    description: 'Finish 10,000 calculations',
     icon: '🔱🌊',
     category: 'calc',
     tier: 'silver',
@@ -126,7 +126,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-15k',
     title: 'Calculation Pioneer',
-    description: 'Reach 15,000 calculation evaluations',
+    description: 'Finish 15,000 calculations',
     icon: '🚀🌕',
     category: 'calc',
     tier: 'silver',
@@ -134,7 +134,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-20k',
     title: 'Calculation Prodigy',
-    description: 'Complete 20,000 lifetime calculation operations',
+    description: 'Finish 20,000 calculations',
     icon: '⚡🔥',
     category: 'calc',
     tier: 'silver',
@@ -142,7 +142,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-25k',
     title: 'Calculation Conqueror',
-    description: 'Surpass 25,000 calculation evaluations',
+    description: 'Finish 25,000 calculations',
     icon: '🏹🎯',
     category: 'calc',
     tier: 'silver',
@@ -150,7 +150,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-30k',
     title: 'Calculation Trailblazer',
-    description: 'Conquer 30,000 mathematical calculations',
+    description: 'Finish 30,000 calculations',
     icon: '🔮👁️',
     category: 'calc',
     tier: 'gold',
@@ -158,7 +158,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-40k',
     title: 'Calculation Veteran',
-    description: 'Evaluate 40,000 mathematical expressions',
+    description: 'Finish 40,000 calculations',
     icon: '🛡️⚜️',
     category: 'calc',
     tier: 'gold',
@@ -166,7 +166,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-50k',
     title: 'Calculation Grandee',
-    description: 'Hit the monumental 50,000 calculations milestone',
+    description: 'Finish 50,000 calculations',
     icon: '💎✨',
     category: 'calc',
     tier: 'gold',
@@ -174,7 +174,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-60k',
     title: 'Calculation Champion',
-    description: 'Achieve 60,000 lifetime calculations',
+    description: 'Finish 60,000 calculations',
     icon: '🦁👑',
     category: 'calc',
     tier: 'gold',
@@ -182,7 +182,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-70k',
     title: 'Calculation Sovereign',
-    description: 'Reach 70,000 calculation evaluations',
+    description: 'Finish 70,000 calculations',
     icon: '☀️🔥',
     category: 'calc',
     tier: 'legendary',
@@ -190,7 +190,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-80k',
     title: 'Calculation Mythic',
-    description: 'Achieve 80,000 calculations across all sessions',
+    description: 'Finish 80,000 calculations',
     icon: '🐉⚡',
     category: 'calc',
     tier: 'legendary',
@@ -198,7 +198,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-90k',
     title: 'Calculation Overlord',
-    description: 'Reach 90,000 calculations on Dockcalc',
+    description: 'Finish 90,000 calculations',
     icon: '🛸🌌',
     category: 'calc',
     tier: 'legendary',
@@ -206,7 +206,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'calc-100k',
     title: 'Apex Megastar',
-    description: 'The supreme calculation pinnacle: 100,000 calculations executed! Ascended to mathematical immortality.',
+    description: 'Finish 100,000 calculations. Legendary!',
     icon: '🌌👑💎✨',
     category: 'calc',
     tier: 'apex',
@@ -216,7 +216,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'seq-calc-12',
     title: 'Duo Sequence',
-    description: 'Reach 12 calculations completed on Dockcalc',
+    description: 'Reach exactly 12 calculations',
     icon: '🔢',
     category: 'calc',
     tier: 'bronze',
@@ -224,7 +224,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'seq-calc-123',
     title: 'Trio Sequence',
-    description: 'Reach 123 calculations completed on Dockcalc',
+    description: 'Reach exactly 123 calculations',
     icon: '🔺',
     category: 'calc',
     tier: 'silver',
@@ -232,7 +232,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'seq-calc-1234',
     title: 'Four-Digit Sequence',
-    description: 'Reach 1,234 calculations completed on Dockcalc',
+    description: 'Reach exactly 1,234 calculations',
     icon: '🍀',
     category: 'calc',
     tier: 'gold',
@@ -240,7 +240,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'seq-calc-12345',
     title: 'Five-Digit Ladder',
-    description: 'Reach 12,345 calculations completed on Dockcalc',
+    description: 'Reach exactly 12,345 calculations',
     icon: '🪜⭐',
     category: 'calc',
     tier: 'gold',
@@ -250,7 +250,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'custom-key-1',
     title: 'Macro Pioneer',
-    description: 'Trigger a custom programmable key for the very first time',
+    description: 'Use a custom key for the first time',
     icon: '⚙️',
     category: 'calc',
     tier: 'bronze',
@@ -258,7 +258,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'custom-key-100',
     title: 'Macro Centurion',
-    description: 'Execute custom programmable keys 100 times',
+    description: 'Use custom keys 100 times',
     icon: '🔧',
     category: 'calc',
     tier: 'silver',
@@ -266,7 +266,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'custom-key-1k',
     title: 'Macro Grandmaster',
-    description: 'Execute custom programmable keys 1,000 times',
+    description: 'Use custom keys 1,000 times',
     icon: '🤖💻',
     category: 'calc',
     tier: 'gold',
@@ -274,7 +274,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'custom-key-2500',
     title: 'Custom Key Virtuoso',
-    description: 'Execute custom programmable keys 2,500 times — dedicated power user!',
+    description: 'Use custom keys 2,500 times',
     icon: '🦾✨',
     category: 'calc',
     tier: 'gold',
@@ -282,7 +282,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'custom-key-5k',
     title: 'Macro Demigod',
-    description: 'Execute custom programmable keys 5,000 times — automation mastery!',
+    description: 'Use custom keys 5,000 times',
     icon: '⚡🤖⚡',
     category: 'calc',
     tier: 'legendary',
@@ -290,7 +290,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'custom-key-10k',
     title: 'Macro Sovereign',
-    description: 'Execute custom programmable keys 10,000 times — ultimate automation master!',
+    description: 'Use custom keys 10,000 times',
     icon: '🤖👑⚡',
     category: 'calc',
     tier: 'apex',
@@ -298,7 +298,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'rapid-fire',
     title: 'Rapid Fire',
-    description: 'Execute 5 calculations within 15 seconds',
+    description: 'Finish 5 calculations in 15 seconds',
     icon: '⏱️',
     category: 'calc',
     tier: 'silver',
@@ -306,7 +306,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'tape-auditor',
     title: 'Paper Tape Auditor',
-    description: 'Review or add an annotation note to the desktop paper tape',
+    description: 'Add a note on the Paper Tape',
     icon: '🧾',
     category: 'calc',
     tier: 'silver',
@@ -316,7 +316,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'prime-hunter',
     title: 'Prime Explorer',
-    description: 'Discover a prime number calculation result',
+    description: 'Get a prime number result',
     icon: '💎',
     category: 'wonder',
     tier: 'bronze',
@@ -324,7 +324,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'prime-scholar',
     title: 'Prime Scholar',
-    description: 'Discover 5 distinct prime numbers in your calculations',
+    description: 'Get 5 different prime results',
     icon: '🔮',
     category: 'wonder',
     tier: 'silver',
@@ -332,7 +332,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'fibonacci-master',
     title: 'Golden Spiral',
-    description: 'Compute a number belonging to the Fibonacci sequence',
+    description: 'Get a Fibonacci number result',
     icon: '🌀',
     category: 'wonder',
     tier: 'bronze',
@@ -340,7 +340,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'fibonacci-sage',
     title: 'Fibonacci Sage',
-    description: 'Reach a 3-digit Fibonacci number (144, 233, 377, 610, 987)',
+    description: 'Get 144, 233, 377, 610 or 987',
     icon: '🐚',
     category: 'wonder',
     tier: 'silver',
@@ -348,7 +348,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'piday',
     title: 'Pi Connoisseur',
-    description: 'Calculate with π or evaluate to 3.14159...',
+    description: 'Use π or get 3.14159…',
     icon: '🥧',
     category: 'wonder',
     tier: 'silver',
@@ -356,7 +356,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'euler-constant',
     title: "Euler's Realm",
-    description: 'Discover mathematical constant e (2.71828...)',
+    description: 'Get e (2.71828…)',
     icon: '📐',
     category: 'wonder',
     tier: 'silver',
@@ -364,7 +364,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'golden-ratio',
     title: 'Divine Proportion',
-    description: 'Evaluate a result close to the Golden Ratio φ (1.618...)',
+    description: 'Get the golden ratio (1.618…)',
     icon: '🏛️φ',
     category: 'wonder',
     tier: 'gold',
@@ -372,7 +372,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'tau-master',
     title: 'Tau Master',
-    description: 'Evaluate Tau constant (2π ≈ 6.28318...)',
+    description: 'Get tau (6.28318…)',
     icon: '⭕🔄',
     category: 'wonder',
     tier: 'gold',
@@ -380,7 +380,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'perfect-square',
     title: 'Geometric Symmetry',
-    description: 'Evaluate an integer that is a perfect square (≥ 16)',
+    description: 'Get a perfect square of 16 or more',
     icon: '🔲',
     category: 'wonder',
     tier: 'bronze',
@@ -388,7 +388,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'cube-artisan',
     title: 'Cube Artisan',
-    description: 'Evaluate an exact integer perfect cube (≥ 8: 8, 27, 64, 125...)',
+    description: 'Get a perfect cube (8, 27, 64…)',
     icon: '🧊',
     category: 'wonder',
     tier: 'silver',
@@ -396,7 +396,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'binary-power',
     title: 'Power of Two',
-    description: 'Calculate an exact power of two (64, 128, 256, 512, 1024...)',
+    description: 'Get a power of two (64, 128, 256…)',
     icon: '💾',
     category: 'wonder',
     tier: 'bronze',
@@ -404,7 +404,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'subzero-voyager',
     title: 'Subzero Voyager',
-    description: 'Evaluate a negative number calculation result',
+    description: 'Get a negative result',
     icon: '❄️',
     category: 'wonder',
     tier: 'bronze',
@@ -412,7 +412,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'absolute-zero',
     title: 'Absolute Zero',
-    description: 'Evaluate a net calculation that resolves exactly to 0',
+    description: 'Get a result of exactly 0',
     icon: '🎯',
     category: 'wonder',
     tier: 'bronze',
@@ -420,7 +420,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'lucky-seven',
     title: 'One Armed Bandit',
-    description: 'The best three numbers in a row to win BIG!',
+    description: 'Three in a row wins big!',
     icon: '🎰',
     category: 'easter',
     tier: 'gold',
@@ -431,7 +431,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'millionaire',
     title: 'Millionaire Club',
-    description: 'Reach an evaluated result of 1,000,000 or greater',
+    description: 'Get a result of 1 million or more',
     icon: '💰',
     category: 'wonder',
     tier: 'silver',
@@ -439,7 +439,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'billionaire',
     title: 'Billionaire Syndicate',
-    description: 'Reach a colossal result of 1,000,000,000 or greater',
+    description: 'Get a result of 1 billion or more',
     icon: '🏦💎',
     category: 'wonder',
     tier: 'gold',
@@ -447,7 +447,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'trillionaire',
     title: 'Trillionaire Frontier',
-    description: 'Surpass an astronomical result of 1,000,000,000,000',
+    description: 'Get a result of 1 trillion or more',
     icon: '🪐💰',
     category: 'wonder',
     tier: 'gold',
@@ -455,7 +455,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'micro-precision',
     title: 'Micro Precision',
-    description: 'Produce an ultra-precise result with 6+ decimal places',
+    description: 'Get a result with 6+ decimal places',
     icon: '🔬',
     category: 'wonder',
     tier: 'silver',
@@ -465,7 +465,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'standard-solver',
     title: 'Everyday Operator',
-    description: 'Execute everyday arithmetic in Standard calculator mode',
+    description: 'Calculate in Standard mode',
     icon: '➕',
     category: 'mode',
     tier: 'bronze',
@@ -473,7 +473,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'scientific-scholar',
     title: 'Scientific Scholar',
-    description: 'Perform advanced trigonometry or logarithm calculations',
+    description: 'Use a trig or log function',
     icon: '🧪',
     category: 'mode',
     tier: 'silver',
@@ -481,7 +481,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'bitwise-wizard',
     title: 'Bitwise Wizard',
-    description: 'Execute bitwise binary/hex calculations in Programmer mode',
+    description: 'Calculate in Programmer mode',
     icon: '💻',
     category: 'mode',
     tier: 'silver',
@@ -489,7 +489,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'rpn-prodigy',
     title: 'RPN Pioneer',
-    description: 'Calculate using Reverse Polish Notation stack workflow',
+    description: 'Calculate using RPN',
     icon: '🥞📥',
     category: 'mode',
     tier: 'gold',
@@ -497,7 +497,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'financial-planner',
     title: 'Financial Planner',
-    description: 'Compute a loan schedule, compound interest, or discount',
+    description: 'Use a Finance tool',
     icon: '📊',
     category: 'mode',
     tier: 'silver',
@@ -505,7 +505,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'global-trader',
     title: 'Global Trader',
-    description: 'Convert real-time currencies or units in Convert mode',
+    description: 'Convert a unit or currency',
     icon: '💱',
     category: 'mode',
     tier: 'silver',
@@ -513,7 +513,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'polymath',
     title: 'Calculator Polymath',
-    description: 'Perform calculations across 3 or more distinct calculator modes',
+    description: 'Use 3 different modes',
     icon: '🎭',
     category: 'mode',
     tier: 'silver',
@@ -521,7 +521,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'all-rounder',
     title: 'Mode All-Rounder',
-    description: 'Master all 5 calculation modes in your Dockalc workspace',
+    description: 'Use all 5 modes',
     icon: '🌐🎖️',
     category: 'mode',
     tier: 'gold',
@@ -531,7 +531,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'lucky-strike',
     title: 'Lucky Sixes',
-    description: 'Roll a maximum 6 on the standard D6 dice',
+    description: 'Roll a 6 on the D6',
     icon: '🎲',
     category: 'game',
     tier: 'bronze',
@@ -539,7 +539,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'dice-roller',
     title: 'High Roller',
-    description: 'Roll a natural 20 on the D20 polyhedral dice',
+    description: 'Roll a 20 on the D20',
     icon: '🏹',
     category: 'game',
     tier: 'silver',
@@ -547,7 +547,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'coin-master',
     title: 'Flip of Fate',
-    description: 'Flip coins 5 times in the coin toss gadget',
+    description: 'Flip the coin 5 times',
     icon: '🪙',
     category: 'game',
     tier: 'bronze',
@@ -555,7 +555,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'coin-streak',
     title: 'Toss Oracle',
-    description: 'Flip 3 matching coin sides in a row',
+    description: 'Flip the same side 3 times in a row',
     icon: '✨',
     category: 'game',
     tier: 'silver',
@@ -563,7 +563,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'target24-solver',
     title: 'Target Solver',
-    description: 'Successfully solve a Target 24 arithmetic puzzle',
+    description: 'Solve a Target 24 puzzle',
     icon: '🃏',
     category: 'game',
     tier: 'silver',
@@ -571,7 +571,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'target24-grandmaster',
     title: 'Target Grandmaster',
-    description: 'Solve 3 Target 24 math puzzles in one session',
+    description: 'Solve 3 Target 24 puzzles in one session',
     icon: '🏆🃏',
     category: 'game',
     tier: 'gold',
@@ -579,7 +579,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'sprint-starter',
     title: 'Sprint Starter',
-    description: 'Complete 1 round of Mental Math Sprint speed arithmetic',
+    description: 'Finish a Math Sprint round',
     icon: '🏃',
     category: 'game',
     tier: 'bronze',
@@ -587,7 +587,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'sprint-streak-5',
     title: 'Combo Striker',
-    description: 'Achieve a 5-question answer streak in Mental Math Sprint',
+    description: 'Get 5 right in a row in Math Sprint',
     icon: '🔥',
     category: 'game',
     tier: 'silver',
@@ -595,7 +595,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'sprint-speed-demon',
     title: 'Mental Math Demon',
-    description: 'Answer 12 or more correct questions in a single 30s Sprint',
+    description: 'Get 12+ right in one Math Sprint round',
     icon: '🏎️💨',
     category: 'game',
     tier: 'gold',
@@ -603,7 +603,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'sprint-centurion',
     title: 'Sprint Millennial',
-    description: 'Score 3,500 or more points in a single Mental Math Sprint round',
+    description: 'Score 3,500+ in one Math Sprint round',
     icon: '👑⚡',
     category: 'game',
     tier: 'gold',
@@ -613,7 +613,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'the-answer',
     title: 'The Ultimate Answer',
-    description: 'Evaluate exactly 42 (Hitchhiker’s Guide to the Galaxy)',
+    description: 'Life, the universe and everything',
     icon: '🌌🐬',
     category: 'easter',
     tier: 'gold',
@@ -624,7 +624,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'lucky-number-13',
     title: 'Lucky Number 13',
-    description: 'This is the developers favorite number',
+    description: "The developer's favorite number",
     icon: '🍀13',
     category: 'easter',
     tier: 'gold',
@@ -635,7 +635,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'dollys-favorite',
     title: "Dolly's Favorite",
-    description: "Workin' 9 to 5, what a way to make a livin'...",
+    description: "Workin' 9 to 5…",
     icon: '👱‍♀️',
     category: 'easter',
     tier: 'gold',
@@ -646,7 +646,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'revolutionary',
     title: 'Revolutionary',
-    description: 'A historic year of freedom and mathematical revolution...',
+    description: 'A famous year of independence…',
     icon: '🇺🇸',
     category: 'easter',
     tier: 'gold',
@@ -657,7 +657,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'pocket-acrobat',
     title: 'Pocket Acrobat',
-    description: 'Perform calculations with 180° upside-down mode turned on',
+    description: 'Calculate with Upside-Down Mode on',
     icon: '🙃',
     category: 'game',
     tier: 'silver',
@@ -665,7 +665,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'audiophile',
     title: 'Acoustic Connoisseur',
-    description: 'Experience authentic vintage typewriter or piano sound packs',
+    description: 'Try a different sound pack',
     icon: '🎧',
     category: 'game',
     tier: 'bronze',
@@ -673,7 +673,7 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   {
     id: 'piano-virtuoso',
     title: 'Piano Virtuoso',
-    description: 'Key in melodic calculations using the musical piano sound pack',
+    description: 'Calculate with the piano sound pack',
     icon: '🎹',
     category: 'game',
     tier: 'silver',
@@ -1155,8 +1155,8 @@ export const ACHIEVEMENTS_LIST: AchievementItem[] = [
   },
   {
     id: 'all-milestones-epic',
-    title: 'Infinity Sovereign: Grand Master of All Milestones',
-    description: 'You have ascended beyond mathematics into pure legend—conquering every standard calculation, cosmic wonder, and gadget across the Dockcalc multiverse! (Secret milestones excluded)',
+    title: 'Infinity Sovereign',
+    description: 'Unlock every non-secret badge',
     icon: '🌌👑',
     category: 'easter',
     tier: 'epic',

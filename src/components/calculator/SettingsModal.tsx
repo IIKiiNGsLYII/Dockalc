@@ -97,42 +97,42 @@ const SETTINGS_CATEGORIES: CategoryTabItem[] = [
     label: 'Functions',
     badge: 'Core',
     icon: Sliders,
-    description: 'Mode switching, math precision, notation style, RPN & window behavior',
+    description: 'Mode, precision, display and window',
   },
   {
     id: 'theme',
     label: 'Themes',
     badge: 'Colors',
     icon: Palette,
-    description: 'Color themes, dark/light contrast & interactive custom color studio',
+    description: 'Pick a theme or build your own',
   },
   {
     id: 'style',
     label: 'Style',
     badge: 'Visuals',
     icon: Type,
-    description: 'Corner radius curvature, typography fonts, keypad weight & app scale',
+    description: 'Corners, fonts and text size',
   },
   {
     id: 'programmable',
     label: 'Keys',
     badge: 'Hotkeys',
     icon: Zap,
-    description: 'Programmable buttons (1/x, x², √, M), hotkey triggers & shortcuts',
+    description: 'Program keys and view shortcuts',
   },
   {
     id: 'audio',
     label: 'Audio',
     badge: 'Sound',
     icon: Volume2,
-    description: 'Mechanical keypress synthesizer audio feedback & volume controls',
+    description: 'Key sounds and volume',
   },
   {
     id: 'stats',
     label: 'Statistics',
     badge: 'Analytics',
     icon: BarChart3,
-    description: 'Comprehensive system usage statistics, mode analytics, arithmetic history & milestone progress',
+    description: 'Your usage stats and milestones',
   },
 ];
 
@@ -294,6 +294,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // Dynamic Theme Styling: Adapt SettingsModal container, header, tabs, cards, and controls to active theme
   const isNordic = theme?.id === 'nordic-light';
 
+  const RADIUS_PRESETS = [
+    { id: 'sharp', label: 'Sharp', sub: '0px', val: 0 },
+    { id: 'subtle', label: 'Subtle', sub: '8px', val: 8 },
+    { id: 'standard', label: 'Standard', sub: '16px', val: 16 },
+    { id: 'extra', label: 'Extra', sub: '20px', val: 20 },
+    { id: 'pill', label: 'Pill', sub: 'Full', val: 32 },
+  ];
+  const radiusPx = settings.cornerRadiusPx ?? (settings.cornerRadius === 'sharp' ? 0 : settings.cornerRadius === 'subtle' ? 8 : settings.cornerRadius === 'standard' ? 16 : settings.cornerRadius === 'extra' ? 20 : 32);
+  const numFontClass =
+    settings.fontStyle === 'mono' ? 'font-tech-mono' : settings.fontStyle === 'sans' ? 'font-clean-sans' : settings.fontStyle === 'digital' ? 'font-digital' : 'font-montserrat';
+  const numWeight = settings.numberFontWeight || settings.keypadFontWeight;
+  const numWeightPx = numWeight === 'regular' ? 400 : numWeight === 'bold' ? 700 : 500;
+  const previewBox = `flex items-center justify-between gap-3 px-3 py-2 rounded-lg border overflow-hidden bg-inset border-border text-foreground`;
+  const previewTag = `text-[10px] font-semibold uppercase tracking-wider shrink-0 text-muted-foreground`;
+  const radiusLabel = RADIUS_PRESETS.find((r) => r.val === radiusPx)?.label ?? `Custom ${radiusPx}px`;
+
   // Colors come from the active theme's shared tokens (see index.css), so every theme matches.
   const themeClasses = {
     dialog: 'bg-popover text-popover-foreground border-border shadow-2xl',
@@ -328,7 +344,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <img
                     src={dockalcLogo}
                     alt="Dockalc Logo"
-                    className="w-5 h-5 rounded-md object-contain shrink-0"
+                    className="w-5 h-5 object-contain shrink-0"
                   />
                   <span className="truncate text-sm sm:text-base">Dockalc Settings</span>
                 </DialogTitle>
@@ -432,7 +448,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>Decimal Precision</div>
                     <div className={`text-[11px] ${themeClasses.muted}`}>
-                      Digits displayed for floating-point calculations
+                      Decimal places to show
                     </div>
                   </div>
                   <select
@@ -451,7 +467,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border}`}>
                   <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>Notation Style</div>
-                    <div className={`text-[11px] ${themeClasses.muted}`}>Format for extreme numerical values</div>
+                    <div className={`text-[11px] ${themeClasses.muted}`}>How very large or small numbers appear</div>
                   </div>
                   <select
                     value={settings.notation}
@@ -467,7 +483,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border}`}>
                   <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>RPN Mode (Reverse Polish)</div>
-                    <div className={`text-[11px] ${themeClasses.muted}`}>Stack-based postfix evaluation</div>
+                    <div className={`text-[11px] ${themeClasses.muted}`}>Enter numbers first, then the operator</div>
                   </div>
                   <input
                     type="checkbox"
@@ -480,7 +496,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border}`}>
                   <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>Memory Register Row</div>
-                    <div className={`text-[11px] ${themeClasses.muted}`}>Display MC, MR, M+, M-, MS buttons</div>
+                    <div className={`text-[11px] ${themeClasses.muted}`}>Show the MC, MR, M+, M− and MS row</div>
                   </div>
                   <input
                     type="checkbox"
@@ -494,7 +510,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>Accountant Paper Tape</div>
                     <div className={`text-[11px] ${themeClasses.muted}`}>
-                      Enable audit roll paper tape view with line annotations and export
+                      Printable tape with notes for each line
                     </div>
                   </div>
                   <input
@@ -508,7 +524,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border}`}>
                   <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>Fraction Helper</div>
-                    <div className={`text-[11px] ${themeClasses.muted}`}>Show the exact fraction / radical strip under results</div>
+                    <div className={`text-[11px] ${themeClasses.muted}`}>Show results as exact fractions or roots</div>
                   </div>
                   <input
                     type="checkbox"
@@ -521,7 +537,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border}`}>
                   <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>Equation Bar</div>
-                    <div className={`text-[11px] ${themeClasses.muted}`}>Show running equation bar on calculator display</div>
+                    <div className={`text-[11px] ${themeClasses.muted}`}>Show the full equation as you type</div>
                   </div>
                   <input
                     type="checkbox"
@@ -535,7 +551,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border} pl-3`}>
                     <div>
                       <div className={`text-xs font-semibold ${themeClasses.heading}`}>Equation Bar Placement</div>
-                      <div className={`text-[11px] ${themeClasses.muted}`}>Position at top or bottom of display</div>
+                      <div className={`text-[11px] ${themeClasses.muted}`}>Top or bottom of the display</div>
                     </div>
                     <div className={`flex items-center gap-1 p-0.5 rounded-lg border ${themeClasses.subCard}`}>
                       <button
@@ -578,7 +594,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <div>
                         <div className={`text-xs font-semibold ${themeClasses.heading}`}>Always on Top</div>
                         <div className={`text-[11px] ${themeClasses.muted}`}>
-                          Keep calculator floating above background applications
+                          Keep Dockalc above other windows
                         </div>
                       </div>
                       <button
@@ -598,7 +614,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <div>
                         <div className={`text-xs font-semibold ${themeClasses.heading}`}>Compact Mode</div>
                         <div className={`text-[11px] ${themeClasses.muted}`}>
-                          Minimalist layout for side-by-side desktop multitasking
+                          Display and keypad only
                         </div>
                       </div>
                       <input
@@ -615,7 +631,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           Window Opacity ({Math.round((settings.windowOpacity ?? 1) * 100)}%)
                         </div>
                         <div className={`text-[11px] ${themeClasses.muted}`}>
-                          Peek at text, spreadsheets, or code behind calculator
+                          See through to the window behind
                         </div>
                       </div>
                       <input
@@ -653,7 +669,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
 
                     <p className={`text-[11px] ${themeClasses.muted} leading-relaxed`}>
-                      Fine-tune your preferred window width and height. Strict safety minimum limits (360px+ width, 600px+ height) are continuously enforced so keys and numbers never overlap or clash.
+                      Size Dockalc opens at. It can't go below the size the keys need.
                     </p>
 
                     {/* Width & Height Number Inputs */}
@@ -836,7 +852,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <div className="flex flex-col min-w-0 flex-1">
                             <span className={`text-xs font-bold leading-snug ${isCustomTheme ? themeClasses.accent : themeClasses.heading}`}>Custom Theme</span>
                             <span className={`text-[10px] sm:text-[10.5px] ${themeClasses.muted} leading-relaxed break-words whitespace-normal text-pretty mt-0.5`}>
-                              Interactive color studio, custom lightness & dynamic hue builder
+                              Choose your own colors
                             </span>
                           </div>
                         </div>
@@ -1061,7 +1077,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
 
                 <p className={`text-[11px] ${themeClasses.muted}`}>
-                  Celebratory animations, confetti rewards, and sensory effects when calculating.
+                  Fun extras while you calculate.
                 </p>
 
                 {/* Particle Cannons Celebration Master Toggle */}
@@ -1070,10 +1086,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
                         <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                        <span className={`text-xs font-bold ${themeClasses.heading}`}>Celebratory Particle Cannons</span>
+                        <span className={`text-xs font-bold ${themeClasses.heading}`}>Confetti</span>
                       </div>
                       <p className={`text-[11px] ${themeClasses.muted}`}>
-                        Shoot a celebratory burst of particles across the screen when calculating (= / Enter).
+                        Burst of confetti when you press =
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -1214,7 +1230,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <div className="flex-1">
                             <div className={isNordic ? 'text-[#0F172A] font-bold' : 'text-foreground font-semibold'}>2. At a random interval (between custom Min & Max)</div>
                             <div className={`text-[10px] ${themeClasses.muted} font-normal mb-2`}>
-                              Unpredictable surprise celebrations within your designated press bounds
+                              Surprise confetti at a random press
                             </div>
 
                             {settings.confettiMode === 'random' && (
@@ -1290,7 +1306,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <span>Upside-Down Mode</span>
                         </div>
                         <div className={`text-[10px] ${themeClasses.muted} leading-tight`}>
-                          180° orientation flip (school pocket calculator style)
+                          Flip the display like a pocket calculator trick
                         </div>
                       </div>
                       <input
@@ -1309,7 +1325,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <span>Hitchhiker’s 42</span>
                         </div>
                         <div className={`text-[10px] ${themeClasses.muted} leading-tight`}>
-                          Cosmic easter egg toast when result evaluates to 42
+                          A message when the answer is 42
                         </div>
                       </div>
                       <input
@@ -1328,7 +1344,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <span>Prime & Fibonacci</span>
                         </div>
                         <div className={`text-[10px] ${themeClasses.muted} leading-tight`}>
-                          Automatic detection badges on evaluation display
+                          Tag prime and Fibonacci results
                         </div>
                       </div>
                       <input
@@ -1346,10 +1362,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <div className="space-y-0.5 min-w-0">
                         <div className={`font-bold ${themeClasses.heading} flex items-center gap-1.5 text-xs`}>
                           <span className="text-sm">🍀</span>
-                          <span>Favorite Number Clover Confetti</span>
+                          <span>Favorite Number</span>
                         </div>
                         <p className={`text-[11px] ${themeClasses.muted} leading-tight`}>
-                          Throws celebratory four-leaf clovers whenever calculation evaluates to your designated favorite number!
+                          Four-leaf clovers when the answer is your number
                         </p>
                       </div>
                       <input
@@ -1400,7 +1416,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className={`text-xs font-bold flex items-center gap-1.5 ${isNordic ? 'text-[#0F172A]' : 'text-foreground'}`}>
                         <Dices className="w-4 h-4 text-primary" />
-                        <span>Mini Utility Gadgets & Milestone Badges</span>
+                        <span>Gadgets & Milestones</span>
                       </div>
                       {badgeResetStage > 1 && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
@@ -1409,7 +1425,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       )}
                     </div>
                     <p className={`text-[11px] leading-relaxed ${isNordic ? 'text-[#334155]' : 'text-muted-foreground'}`}>
-                      Roll D6 / D20 dice, flip coins, play Target 24 math puzzles, Mental Math Sprint, and review milestone badges.
+                      Dice, coin flip, math games and badges.
                     </p>
                   </div>
 
@@ -1418,7 +1434,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="text-[11px] min-w-0 flex-1">
                       {badgeResetStage === 1 && (
                         <span className="text-muted-foreground/80">
-                          Reset all earned milestone badges back to locked state.
+                          Lock all badges again.
                         </span>
                       )}
                       {badgeResetStage === 2 && (
@@ -1430,7 +1446,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       {badgeResetStage === 3 && (
                         <span className="text-red-500 font-semibold flex items-center gap-1.5">
                           <RotateCcw className={`w-3.5 h-3.5 shrink-0 ${badgeHoldProgress > 0 ? 'animate-spin' : ''}`} />
-                          Press and hold the button for 5 continuous seconds to complete reset.
+                          Hold the button for 5 seconds to reset.
                         </span>
                       )}
                     </div>
@@ -1543,29 +1559,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* ========================================================= */}
           {activeCategory === 'style' && (
             <div className="space-y-4">
-              {/* Corner Radius Curvature */}
+              {/* Corner Roundness */}
               <div className={`p-3 rounded-xl border space-y-2 ${themeClasses.card}`}>
                 <div className="flex items-center justify-between">
                   <div className={`flex items-center gap-2 text-xs font-bold ${themeClasses.heading}`}>
                     <Square className={`w-3.5 h-3.5 ${themeClasses.accent}`} />
-                    <span>Corner Radius Curvature</span>
+                    <span>Corner Roundness</span>
                   </div>
-                  <span className={`text-xs font-mono font-bold capitalize px-2 py-0.5 rounded-md border ${themeClasses.accent} ${themeClasses.subCard}`}>
-                    {settings.cornerRadius || 'extra'}
+                  <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md border ${themeClasses.accent} ${themeClasses.subCard}`}>
+                    {radiusLabel}
                   </span>
                 </div>
 
                 {/* Compact Preset Buttons */}
                 <div className={`grid grid-cols-5 gap-1 p-1 rounded-lg border ${themeClasses.subCard}`}>
-                  {[
-                    { id: 'sharp', label: 'Sharp', radiusClass: 'rounded-none', sub: '0px', val: 0 },
-                    { id: 'subtle', label: 'Subtle', radiusClass: 'rounded-xs', sub: '8px', val: 8 },
-                    { id: 'standard', label: 'Standard', radiusClass: 'rounded-md', sub: '16px', val: 16 },
-                    { id: 'extra', label: 'Extra', radiusClass: 'rounded-lg', sub: '20px', val: 20 },
-                    { id: 'pill', label: 'Pill', radiusClass: 'rounded-full', sub: 'Full', val: 32 },
-                  ].map((r) => {
-                    const currentPx = settings.cornerRadiusPx ?? (settings.cornerRadius === 'sharp' ? 0 : settings.cornerRadius === 'subtle' ? 8 : settings.cornerRadius === 'standard' ? 16 : settings.cornerRadius === 'extra' ? 20 : 32);
-                    const isActive = (settings.cornerRadius || 'extra') === r.id || currentPx === r.val;
+                  {RADIUS_PRESETS.map((r) => {
+                    const isActive = radiusPx === r.val;
                     return (
                       <button
                         key={r.id}
@@ -1581,10 +1590,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }`}
                         title={`${r.label} Corner Radius (${r.sub})`}
                       >
+                        {/* Mini key drawn at half scale so each preset's curve is visible */}
                         <div
-                          className={`w-3.5 h-3.5 border-1.5 mb-0.5 transition-all ${r.radiusClass} ${
-                            isActive ? 'border-primary-foreground bg-primary-foreground/30' : 'border-current'
+                          className={`w-8 h-5 mb-1 border-[1.5px] transition-all ${
+                            isActive ? 'border-primary-foreground bg-primary-foreground' : 'border-muted-foreground bg-muted-foreground/40'
                           }`}
+                          style={{ borderRadius: r.val >= 32 ? 9999 : r.val / 2 }}
                         />
                         <span className="text-[10px] font-medium leading-none">{r.label}</span>
                         <span className="text-[8px] opacity-75">{r.sub}</span>
@@ -1596,10 +1607,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {/* Continuous Corner Radius Slider Bar (Smooth 0 to 16px and beyond) */}
                 <div className="space-y-1 pt-1">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className={themeClasses.muted}>Curvature Slider</span>
+                    <span className={themeClasses.muted}>Fine-tune</span>
                     <span className={`font-mono font-bold ${themeClasses.accent}`}>
                       {(() => {
-                        const px = settings.cornerRadiusPx ?? (settings.cornerRadius === 'sharp' ? 0 : settings.cornerRadius === 'subtle' ? 8 : settings.cornerRadius === 'standard' ? 16 : settings.cornerRadius === 'extra' ? 20 : 32);
+                        const px = radiusPx;
                         return px >= 32 ? 'Full Pill (32px)' : `${px}px`;
                       })()}
                     </span>
@@ -1611,7 +1622,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       min="0"
                       max="24"
                       step="1"
-                      value={settings.cornerRadiusPx ?? (settings.cornerRadius === 'sharp' ? 0 : settings.cornerRadius === 'subtle' ? 8 : settings.cornerRadius === 'standard' ? 16 : settings.cornerRadius === 'extra' ? 20 : 32)}
+                      value={radiusPx}
                       onChange={(e) => {
                         const px = parseInt(e.target.value, 10);
                         let nextPreset: CornerRadiusPreset = 'extra';
@@ -1633,7 +1644,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="space-y-2">
                 <div className={`flex items-center gap-2 text-xs font-bold ${themeClasses.heading}`}>
                   <Type className={`w-3.5 h-3.5 ${themeClasses.accent}`} />
-                  <span>Typography & Keypad Font</span>
+                  <span>Number Font</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1697,7 +1708,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div>
                     <span className={`text-xs font-bold ${themeClasses.heading}`}>Number Font Weight</span>
                     <p className={`text-[11px] ${themeClasses.muted} mt-0.5`}>
-                      Sets font weight for all numbers (keypad keys, display screen, history, and finance cards)
+                      Numbers on keys, display and history
                     </p>
                   </div>
                   <span className={`text-xs font-mono font-bold capitalize px-2 py-0.5 rounded-md border shrink-0 ${themeClasses.accent} ${themeClasses.subCard}`}>
@@ -1729,15 +1740,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span>Medium (500)</span>
                   <span>Bold (700)</span>
                 </div>
+                <div className={previewBox}>
+                  <span className={previewTag}>Preview</span>
+                  <span className={`flex items-center gap-1.5 ${numFontClass}`} style={{ fontWeight: numWeightPx }}>
+                    {['7', '8', '9'].map((k) => (
+                      <span key={k} className="w-7 h-7 flex items-center justify-center rounded-md bg-secondary border border-border text-sm text-foreground">{k}</span>
+                    ))}
+                    <span className="ml-2 text-2xl text-foreground">1,234.56</span>
+                  </span>
+                </div>
               </div>
 
-              {/* Calculation Window Font Scale (50% to 150%) */}
+              {/* Display Text Size (50% to 150%) */}
               <div className={`p-3.5 rounded-xl border space-y-2.5 ${themeClasses.card}`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className={`text-xs font-bold ${themeClasses.heading}`}>Calculation Window Font Scale</span>
+                    <span className={`text-xs font-bold ${themeClasses.heading}`}>Display Text Size</span>
                     <p className={`text-[11px] ${themeClasses.muted} mt-0.5`}>
-                      Scale display numbers and equation independently from global app UI
+                      Size of the display numbers only
                     </p>
                   </div>
                   <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md border shrink-0 ${themeClasses.accent} ${themeClasses.subCard}`}>
@@ -1765,12 +1785,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span>Default (100%)</span>
                   <span>Large (150%)</span>
                 </div>
+                <div className={previewBox}>
+                  <span className={previewTag}>Preview</span>
+                  {/* Matches the display's size for an 8-character number (50px at 100%) */}
+                  <span className={`leading-none text-foreground whitespace-nowrap ${numFontClass}`} style={{ fontWeight: numWeightPx, fontSize: `${Math.round(50 * (settings.displayFontScale ?? 1))}px` }}>
+                    1,234.56
+                  </span>
+                </div>
               </div>
 
-              {/* App Font Scaling Slider */}
+              {/* App Text Size Slider */}
               <div className={`p-3.5 rounded-xl border space-y-2.5 ${themeClasses.card}`}>
                 <div className="flex items-center justify-between">
-                  <span className={`text-xs font-bold ${themeClasses.heading}`}>App Font Scaling</span>
+                  <span className={`text-xs font-bold ${themeClasses.heading}`}>App Text Size</span>
                   <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md border ${themeClasses.accent} ${themeClasses.subCard}`}>
                     {Math.round((settings.fontScale ?? 1) * 100)}%
                   </span>
@@ -1796,6 +1823,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span>Default (100%)</span>
                   <span>Enlarged (125%)</span>
                 </div>
+                <div className={previewBox}>
+                  <span className={previewTag}>Preview</span>
+                  {/* Same zoom the calculator window uses */}
+                  <span className="flex items-center gap-2" style={{ zoom: settings.fontScale ?? 1 }}>
+                    <span className="text-xs font-semibold text-foreground">Standard</span>
+                    <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-primary text-primary-foreground">Copy</span>
+                    <span className="text-[11px] text-muted-foreground">12 + 30 = 42</span>
+                  </span>
+                </div>
               </div>
 
               {/* Calculator vs History width */}
@@ -1810,7 +1846,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </span>
                 </div>
                 <p className={`text-[11px] ${themeClasses.muted} leading-relaxed`}>
-                  How much of the window the calculator takes when History or Paper Tape is open.
+                  Calculator's share of the window when History is open
                 </p>
 
                 <div className="flex items-center gap-3">
@@ -2102,7 +2138,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {!settings.soundEnabled && (
                   <div className="p-2.5 rounded-lg border border-border/60 bg-muted/30 text-[11px] text-muted-foreground flex items-center gap-2">
                     <VolumeX className="w-4 h-4 text-destructive shrink-0" />
-                    <span>Mute active: All calculation clicks, chimes, victory fanfare, and mini-game audio are silenced.</span>
+                    <span>Muted: all sounds are off.</span>
                   </div>
                 )}
 
@@ -2206,7 +2242,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>Haptic Vibration on Tap</div>
                     <div className={`text-[11px] ${themeClasses.muted}`}>
-                      Delivers a crisp tactile vibration pulse whenever calculator buttons are pressed
+                      Vibrate on key press (touch devices only)
                     </div>
                   </div>
                   <input

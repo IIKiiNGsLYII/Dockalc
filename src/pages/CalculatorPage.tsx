@@ -126,8 +126,28 @@ export const CalculatorPage: React.FC = () => {
     const cs = getComputedStyle(windowRef.current);
     const next = { bg: cs.backgroundColor, fg: cs.color };
     setTitleColors(next);
-    desktop.setTitleBarColors(next.bg, next.fg);
   }, [desktop, themeKey]);
+
+  // Dim the native min/max/close area along with the page while a dialog's backdrop (black/80) is up.
+  const [dialogOpen, setDialogOpen] = useState(false);
+  useEffect(() => {
+    if (!desktop) return;
+    const check = () => setDialogOpen(!!document.querySelector('[role="dialog"][data-state="open"]'));
+    const obs = new MutationObserver(check);
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] });
+    return () => obs.disconnect();
+  }, [desktop]);
+  useEffect(() => {
+    if (!desktop || !titleColors) return;
+    const dim = (c: string) => {
+      const [r, g, b] = (c.match(/\d+(\.\d+)?/g) ?? ['0', '0', '0']).map(Number);
+      return `rgb(${Math.round(r * 0.2)}, ${Math.round(g * 0.2)}, ${Math.round(b * 0.2)})`;
+    };
+    desktop.setTitleBarColors(
+      dialogOpen ? dim(titleColors.bg) : titleColors.bg,
+      dialogOpen ? dim(titleColors.fg) : titleColors.fg,
+    );
+  }, [desktop, titleColors, dialogOpen]);
   useEffect(() => {
     desktop?.setAlwaysOnTop(isPinned);
   }, [desktop, isPinned]);
@@ -152,7 +172,7 @@ export const CalculatorPage: React.FC = () => {
 
   // Collision-free minimum scale boundaries per mode and history state
   const minWidth = isCompact
-    ? 330
+    ? calc.mode === 'programmer' ? 350 : 330 // "Programmer" label is wider; keeps the toolbar inside the window
     : isExpandedWithHistory
     ? calcColumnMin + SPLITTER_WIDTH + SPLIT_GAPS + HISTORY_COLUMN_MIN + EXPANDED_PADDING_X
     : calcOnlyMinWidth;
@@ -452,13 +472,13 @@ export const CalculatorPage: React.FC = () => {
               <img
                 src={dockalcLogo}
                 alt="Dockalc Logo"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg object-contain shadow-xs shrink-0"
+                className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0"
               />
               <h1 className="font-extrabold text-sm sm:text-base text-foreground tracking-tight shrink-0 font-mono max-[560px]:hidden">
                 Dockalc
               </h1>
             </div>
-            <span className="text-muted-foreground/30 font-light text-sm shrink-0">|</span>
+            {!isCompact && <span className="text-muted-foreground/30 font-light text-sm shrink-0">|</span>}
 
             {/* Mode Switcher Custom Dropdown */}
             <ModeDropdown
@@ -507,15 +527,12 @@ export const CalculatorPage: React.FC = () => {
               <Pin className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isPinned ? 'rotate-45' : ''}`} />
             </button>
 
-            {/* History Toggle (in compact mode it switches back to full size) */}
+            {/* History Toggle (hidden in compact so the toolbar fits; the compact toggle restores full size) */}
+            {!isCompact && (
             <button
               type="button"
               onClick={() => {
-                if (isCompact) {
-                  calc.updateSettings({ compactOverlay: false });
-                  setHistoryOpen(true);
-                  setDesktopRightTab('history');
-                } else if (!historyOpen) {
+                if (!historyOpen) {
                   setHistoryOpen(true);
                   setDesktopRightTab('history');
                 } else if (desktopRightTab === 'history') {
@@ -533,6 +550,7 @@ export const CalculatorPage: React.FC = () => {
             >
               <HistoryIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75]" />
             </button>
+            )}
 
             {/* Fun Gadgets & Milestones Button */}
             <button
