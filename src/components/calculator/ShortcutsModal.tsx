@@ -73,6 +73,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({
         { keys: ['Alt', '3'], desc: 'Switch to Programmer Mode' },
         { keys: ['Alt', '4'], desc: 'Switch to Convert Mode' },
         { keys: ['Alt', 'P'], desc: 'Toggle Always-on-Top Pinned Window' },
+        { keys: ['Ctrl', 'Alt', 'D'], desc: 'Show or hide Dockalc from any app' },
         { keys: ['?'], desc: 'Open Keyboard Shortcut Overlay' },
       ],
     },

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import {
   History as HistoryIcon,
   Cog,
@@ -22,6 +22,8 @@ import { ShortcutsModal } from '@/components/calculator/ShortcutsModal';
 import { SettingsModal } from '@/components/calculator/SettingsModal';
 import dockalcLogo from '@/assets/Dockalc_Icon.png';
 import { numberFontClass } from '@/lib/fonts';
+import { filterHistory } from '@/lib/historyExport';
+import { HistoryActions } from '@/components/calculator/HistoryActions';
 import { CustomButtonModal } from '@/components/calculator/CustomButtonModal';
 import { ConvertView } from '@/components/calculator/ConvertView';
 import { FinanceView } from '@/components/calculator/FinanceView';
@@ -119,6 +121,9 @@ export const CalculatorPage: React.FC = () => {
   const desktop = getDesktop();
 
   // Match the title bar (and its min/max/close buttons) to the current theme.
+  const [historyQuery, setHistoryQuery] = useState('');
+  const shownHistory = useMemo(() => filterHistory(calc.history, historyQuery), [calc.history, historyQuery]);
+
   const [titleColors, setTitleColors] = useState<{ bg: string; fg: string } | null>(null);
   const themeKey = `${calc.activeTheme.id}|${JSON.stringify(calc.settings.customTheme ?? null)}`;
   useEffect(() => {
@@ -754,10 +759,11 @@ export const CalculatorPage: React.FC = () => {
                     </button>
                   </div>
 
+                  <HistoryActions items={shownHistory} total={calc.history.length} query={historyQuery} onQueryChange={setHistoryQuery} onClear={calc.clearHistory} />
                   <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
                     {desktopRightTab === 'tape' ? (
                       <AccountantPaperTape
-                        history={calc.history}
+                        history={shownHistory}
                         onRecall={(item, useResultOnly) => {
                           calc.recallHistoryItem(item, useResultOnly);
                           toast.success('Recalled from tape', { description: item.result });
@@ -772,7 +778,7 @@ export const CalculatorPage: React.FC = () => {
                       />
                     ) : (
                       <HistoryTape
-                        history={calc.history}
+                        history={shownHistory}
                         onRecall={(item, useResultOnly) => {
                           calc.recallHistoryItem(item, useResultOnly);
                           toast.success('Recalled from history', { description: item.result });
@@ -790,8 +796,9 @@ export const CalculatorPage: React.FC = () => {
                 </>
               ) : (
                 <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+                  <HistoryActions items={shownHistory} total={calc.history.length} query={historyQuery} onQueryChange={setHistoryQuery} onClear={calc.clearHistory} />
                   <HistoryTape
-                    history={calc.history}
+                    history={shownHistory}
                     onRecall={(item, useResultOnly) => {
                       calc.recallHistoryItem(item, useResultOnly);
                       toast.success('Recalled from history', { description: item.result });

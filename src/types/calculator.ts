@@ -150,7 +150,7 @@ export interface CalculatorSettings {
   achievementUnlockedAt?: Record<string, number>;
 }
 
-export type FinanceSubModule = 'mortgage' | 'compound' | 'discount' | 'retirement' | 'comparison';
+export type FinanceSubModule = 'mortgage' | 'compound' | 'discount' | 'retirement' | 'comparison' | 'insurance' | 'dates';
 
 export interface MortgageInputs {
   principal: number;

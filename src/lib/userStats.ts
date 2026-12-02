@@ -133,6 +133,14 @@ const DEFAULT_STATS: UserStats = {
   lastActiveDate: localToday(),
 };
 
+// Keep the stats file small: once results pass 550, keep only the 500 most frequent.
+export const RESULT_COUNTS_CAP = 500;
+export function capResultCounts(counts: Record<string, number>): Record<string, number> {
+  const entries = Object.entries(counts);
+  if (entries.length <= RESULT_COUNTS_CAP + 50) return counts;
+  return Object.fromEntries(entries.sort((a, b) => b[1] - a[1]).slice(0, RESULT_COUNTS_CAP));
+}
+
 export function getUserStats(): UserStats {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -142,7 +150,7 @@ export function getUserStats(): UserStats {
       ...DEFAULT_STATS,
       ...parsed,
       digitCounts: { ...DEFAULT_STATS.digitCounts, ...(parsed.digitCounts || {}) },
-      calculatedResultCounts: { ...(parsed.calculatedResultCounts || {}) },
+      calculatedResultCounts: capResultCounts({ ...(parsed.calculatedResultCounts || {}) }),
       operations: { ...DEFAULT_STATS.operations, ...parsed.operations },
       modesUsed: { ...DEFAULT_STATS.modesUsed, ...parsed.modesUsed },
       memoryOps: { ...DEFAULT_STATS.memoryOps, ...parsed.memoryOps },
@@ -216,6 +224,7 @@ export function recordCalculation(options: {
       stats.calculatedResultCounts = {};
     }
     stats.calculatedResultCounts[formattedResult] = (stats.calculatedResultCounts[formattedResult] || 0) + 1;
+    stats.calculatedResultCounts = capResultCounts(stats.calculatedResultCounts);
   }
 
   saveUserStats(stats);

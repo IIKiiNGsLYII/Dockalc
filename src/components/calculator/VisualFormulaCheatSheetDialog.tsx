@@ -426,6 +426,22 @@ export const FORMULA_LIBRARY: VisualFormulaItem[] = [
     [{ key: 'F', label: 'Fixed costs', defaultValue: 12000, unit: '$' }, { key: 'P', label: 'Price per unit', defaultValue: 50, unit: '$' }, { key: 'V', label: 'Variable cost per unit', defaultValue: 20, unit: '$' }],
     ([F, P, V]) => F / (P - V), ([F, P, V]) => `${F} / (${P} - ${V})`, (r) => `${n2(Math.ceil(r))} units`),
 
+  simple('pro-rata-refund', 'Pro-Rata Return Premium', 'insurance', 'Refund = Premium × Unused Days / Term Days', 'Unearned premium when a policy cancels mid-term.',
+    [{ key: 'P', label: 'Term premium', defaultValue: 1200, unit: '$' }, { key: 'U', label: 'Unused days', defaultValue: 184 }, { key: 'T', label: 'Term days', defaultValue: 365 }],
+    ([P, U, T]) => (P * U) / T, ([P, U, T]) => `${P} * ${U} / ${T}`, usd),
+  simple('short-rate-refund', 'Short-Rate Return Premium', 'insurance', 'Refund = Pro-Rata Refund × (1 − Penalty% / 100)', 'Pro-rata refund minus a short-rate penalty. Set the penalty to 0 for pro-rata.',
+    [{ key: 'P', label: 'Term premium', defaultValue: 1200, unit: '$' }, { key: 'U', label: 'Unused days', defaultValue: 184 }, { key: 'T', label: 'Term days', defaultValue: 365 }, { key: 'S', label: 'Penalty', defaultValue: 10, unit: '%' }],
+    ([P, U, T, S]) => ((P * U) / T) * (1 - S / 100), ([P, U, T, S]) => `${P} * ${U} / ${T} * (1 - ${S} / 100)`, usd),
+  simple('mid-term-change', 'Mid-Term Change Premium', 'insurance', 'Change = (New − Old Premium) × Days Left / Term Days', 'Additional (or return, if negative) premium for an endorsement.',
+    [{ key: 'N', label: 'New annual premium', defaultValue: 1450, unit: '$' }, { key: 'O', label: 'Old annual premium', defaultValue: 1200, unit: '$' }, { key: 'D', label: 'Days left', defaultValue: 245 }, { key: 'T', label: 'Term days', defaultValue: 365 }],
+    ([N, O, D, T]) => ((N - O) * D) / T, ([N, O, D, T]) => `(${N} - ${O}) * ${D} / ${T}`, usd),
+  simple('commission', 'Commission Split', 'insurance', 'Producer = Premium × Comm% × Share%', "Producer's share of the agency commission.",
+    [{ key: 'P', label: 'Premium', defaultValue: 2500, unit: '$' }, { key: 'C', label: 'Commission', defaultValue: 15, unit: '%' }, { key: 'S', label: 'Producer share', defaultValue: 40, unit: '%' }],
+    ([P, C, S]) => (P * C * S) / 10000, ([P, C, S]) => `${P} * ${C} / 100 * ${S} / 100`, usd),
+  simple('monthly-installment', 'Monthly Installment', 'insurance', 'Monthly = Annual / 12 + Fee', 'Annual premium split into 12 payments.',
+    [{ key: 'A', label: 'Annual premium', defaultValue: 1200, unit: '$' }, { key: 'F', label: 'Installment fee', defaultValue: 5, unit: '$' }],
+    ([A, F]) => A / 12 + F, ([A, F]) => `${A} / 12 + ${F}`, usd),
+
   // EVERYDAY
   simple('tip', 'Tip & Total', 'everyday', 'Total = Bill × (1 + Tip% / 100)', 'Bill including the tip.',
     [{ key: 'B', label: 'Bill', defaultValue: 64.5, unit: '$' }, { key: 'T', label: 'Tip', defaultValue: 20, unit: '%' }],

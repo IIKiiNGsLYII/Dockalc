@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -240,13 +240,49 @@ if (!app.requestSingleInstanceLock()) {
         else if (app.isReady()) createWindow();
     });
 
+    // ---- Tray icon and global hotkey ---------------------------------------
+    // Ctrl+Alt+D (Cmd+Alt+D on Mac) shows Dockalc from any app, or hides it if it's already in front.
+    const TOGGLE_HOTKEY = 'CommandOrControl+Alt+D';
+    let tray = null;
+
+    function toggleMainWindow() {
+        if (!mainWindow) return createWindow();
+        if (mainWindow.isVisible() && mainWindow.isFocused() && !mainWindow.isMinimized()) mainWindow.hide();
+        else showMainWindow();
+    }
+
+    function createTray() {
+        const icon = nativeImage.createFromPath(path.join(__dirname, '../dist/Dockalc_Icon.png')).resize({ width: 16, height: 16 });
+        tray = new Tray(icon);
+        tray.setToolTip('Dockalc (Ctrl+Alt+D)');
+        tray.setContextMenu(
+            Menu.buildFromTemplate([
+                { label: 'Show / Hide Dockalc', accelerator: TOGGLE_HOTKEY, click: toggleMainWindow },
+                { type: 'separator' },
+                { label: 'Quit Dockalc', click: () => app.quit() },
+            ])
+        );
+        tray.on('click', toggleMainWindow);
+    }
+
     app.whenReady().then(() => {
         createWindow();
+        try {
+            createTray();
+        } catch (err) {
+            console.warn('Dockalc tray icon not created:', err);
+        }
+        // Another app may already own the shortcut; Dockalc still works without it.
+        if (!globalShortcut.register(TOGGLE_HOTKEY, toggleMainWindow)) {
+            console.warn(`Dockalc hotkey ${TOGGLE_HOTKEY} is in use by another app`);
+        }
         app.on('activate', () => {
             if (BrowserWindow.getAllWindows().length === 0) createWindow();
             else showMainWindow();
         });
     });
+
+    app.on('will-quit', () => globalShortcut.unregisterAll());
 
     app.on('window-all-closed', () => {
         if (process.platform !== 'darwin') app.quit();

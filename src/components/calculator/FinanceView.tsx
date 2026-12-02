@@ -43,7 +43,10 @@ import {
   ShieldCheck,
   RefreshCw,
   ArrowRight,
+  CalendarDays,
 } from 'lucide-react';
+import { InsuranceTools } from './InsuranceTools';
+import { DateCalculator } from './DateCalculator';
 import { getCornerRadiusClasses } from '@/lib/cornerRadius';
 import { toast } from 'sonner';
 
@@ -214,6 +217,8 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
           { id: 'discount', label: 'Discount & Tax', icon: Tag },
           { id: 'retirement', label: 'Retirement Nest Egg', icon: Palmtree },
           { id: 'comparison', label: 'Loan Comparison', icon: Scale },
+          { id: 'insurance', label: 'Insurance', icon: ShieldCheck },
+          { id: 'dates', label: 'Dates', icon: CalendarDays },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeModule === tab.id;
@@ -249,6 +254,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
         {/* ========================================================= */}
         {/* SUB-MODULE 1: MORTGAGE & LOAN AMORTIZATION */}
         {/* ========================================================= */}
+        {activeModule === 'insurance' && <InsuranceTools onLogHistory={onLogHistory} playClick={playClick} />}
+        {activeModule === 'dates' && <DateCalculator onLogHistory={onLogHistory} playClick={playClick} />}
+
         {activeModule === 'mortgage' && (
           <div className="flex flex-col gap-2.5">
             {/* Header & Commit Action */}

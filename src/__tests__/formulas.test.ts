@@ -24,3 +24,12 @@ describe('cheat sheet formulas', () => {
     for (const f of FORMULA_LIBRARY) expect(Number.isFinite(f.calculate({}).result)).toBe(true);
   });
 });
+
+describe('insurance cheat sheet formulas', () => {
+  it('matches the Finance tool math', () => {
+    expect(run('pro-rata-refund').result).toBeCloseTo(604.93, 2);
+    expect(run('short-rate-refund').result).toBeCloseTo(544.44, 1);
+    expect(run('commission').result).toBeCloseTo(150);
+    expect(run('monthly-installment').result).toBeCloseTo(105);
+  });
+});
