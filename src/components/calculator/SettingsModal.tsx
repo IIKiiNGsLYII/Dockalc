@@ -52,11 +52,13 @@ import {
   type CalculatorFontStyle,
   type KeypadFontWeight,
   type ProgrammableKeyId,
+  type CustomButtonConfig,
   type CornerRadiusPreset,
   type CustomThemeConfig,
   type CalculatorTheme,
 } from '@/types/calculator';
 import { toast } from 'sonner';
+import { describeKey } from '@/lib/customFormula';
 import { isDesktopApp } from '@/lib/desktop';
 import dockalcLogo from '@/assets/Dockalc_Icon.png';
 import { NUMBER_FONTS, numberFontClass } from '@/lib/fonts';
@@ -1941,7 +1943,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {[
                     {
                       id: 'reciprocal' as ProgrammableKeyId,
-                      name: '1/x Key (Reciprocal)',
+                      name: '1/x key',
                       defaultLabel: '1/x',
                       config:
                         settings.programmableKeys?.reciprocal || {
@@ -1952,7 +1954,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     },
                     {
                       id: 'sqr' as ProgrammableKeyId,
-                      name: 'x² Key (Square)',
+                      name: 'x² key',
                       defaultLabel: 'x²',
                       config:
                         settings.programmableKeys?.sqr || {
@@ -1963,7 +1965,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     },
                     {
                       id: 'sqrt' as ProgrammableKeyId,
-                      name: '√x Key (Square Root)',
+                      name: '√ key',
                       defaultLabel: '√',
                       config:
                         settings.programmableKeys?.sqrt || {
@@ -1974,56 +1976,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     },
                     {
                       id: 'custom' as ProgrammableKeyId,
-                      name: 'Custom Key (M)',
+                      name: 'Custom key',
                       defaultLabel: 'Tax +8%',
                       config:
                         settings.programmableKeys?.custom ||
                         settings.customButton || { label: 'Tax +8%', actionType: 'tax', value: '8' },
                     },
                   ].map((item) => {
-                    const isDefault = item.config.actionType === 'default_unary';
                     const hk = item.config.hotkey || DEFAULT_KEY_HOTKEYS[item.id];
                     return (
-                      <div
-                        key={item.id}
-                        className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${themeClasses.card}`}
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className={`text-xs font-bold flex items-center gap-2 flex-wrap ${themeClasses.heading}`}>
-                            <span className="px-2 py-0.5 rounded bg-primary/15 text-primary font-mono text-[11px] font-bold shrink-0">
-                              {item.config.label || item.defaultLabel}
-                            </span>
-                            <span className="truncate">{item.name}</span>
-                            {hk && (
-                              <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border shrink-0 ${
-                                  hk.enabled !== false
-                                    ? 'bg-muted/80 text-foreground border-border/60'
-                                    : 'bg-muted/40 text-muted-foreground border-border/40 line-through'
-                                }`}
-                              >
-                                {hk.enabled !== false
-                                  ? (hk.modifier === 'None' ? hk.key : `${hk.modifier}+${hk.key}`)
-                                  : 'Hotkey Disabled'}
-                              </span>
-                            )}
-                          </div>
-                          <div className={`text-[11px] ${themeClasses.muted} mt-0.5 truncate`}>
-                            {isDefault ? (
-                              <span>Default math function</span>
-                            ) : (
-                              <span>
-                                {item.config.actionType === 'tax' && `Add Tax (${item.config.value}%)`}
-                                {item.config.actionType === 'tip' && `Add Tip (${item.config.value}%)`}
-                                {item.config.actionType === 'multiplier' && `Multiply by ${item.config.value}`}
-                                {item.config.actionType === 'constant' && `Constant (${item.config.value})`}
-                                {item.config.actionType === 'formula' && `Formula: ${item.config.value}`}
-                                {item.config.actionType === 'doubleZero' && 'Append 00'}
-                              </span>
-                            )}
-                          </div>
+                      <div key={item.id} className={`p-2.5 rounded-xl border flex items-center gap-3 ${themeClasses.card}`}>
+                        {/* Mini keycap: what the key shows on the keypad */}
+                        <div className="w-16 h-10 shrink-0 rounded-lg bg-secondary border border-border shadow-xs flex items-center justify-center px-1 font-mono font-bold text-xs text-foreground truncate">
+                          {item.config.label || item.defaultLabel}
                         </div>
-
+                        <div className="min-w-0 flex-1">
+                          <div className={`text-[10px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>{item.name}</div>
+                          <div className={`text-xs font-semibold truncate ${themeClasses.heading}`}>{describeKey(item.config as CustomButtonConfig)}</div>
+                        </div>
+                        <kbd
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border shrink-0 ${
+                            hk.enabled !== false ? 'bg-muted/80 text-foreground border-border/60' : 'bg-muted/40 text-muted-foreground border-border/40'
+                          }`}
+                        >
+                          {hk.enabled !== false ? (hk.modifier === 'None' ? hk.key : `${hk.modifier}+${hk.key}`) : 'No shortcut'}
+                        </kbd>
                         <button
                           type="button"
                           onClick={() => {
@@ -2093,12 +2070,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="flex items-center justify-between">
                       <span className={themeClasses.muted}>Modes:</span>
                       <span className="px-1.5 py-0.5 rounded bg-muted font-bold text-foreground">Alt+1/2/3</span>
-                    </div>
-                    <div className={`flex items-center justify-between col-span-2 pt-1 border-t ${themeClasses.border}`}>
-                      <span className={themeClasses.muted}>Programmable Hotkeys:</span>
-                      <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold">
-                        Alt+R (1/x) · Alt+S (x²) · Alt+Q (√) · Alt+K (M)
-                      </span>
                     </div>
                   </div>
                 </div>

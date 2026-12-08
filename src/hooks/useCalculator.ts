@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { evalFormula } from '@/lib/customFormula';
 import type {
   CalcMode,
   AngleUnit,
@@ -1747,20 +1748,13 @@ export function useCalculator() {
     if (actionType === 'formula') {
       try {
         const x = Number(display) || 0;
-        const sanitizedFormula = value
-          .replace(/x/gi, `(${x})`)
-          .replace(/\^/g, '**');
-        if (!/^[0-9+\-*/(). eE*]+$/.test(sanitizedFormula)) {
-          throw new Error('Invalid formula characters');
-        }
-        // eslint-disable-next-line no-eval
-        const evaluated = Function(`"use strict"; return (${sanitizedFormula})`)();
+        const evaluated = evalFormula(value, x);
         const res = sanitizeNumber(Number(evaluated));
         if (isNaN(res) || !isFinite(res)) throw new Error('Result not a number');
         const resStr = res.toString();
         setDisplay(resStr);
         setIsNewInput(true);
-        recordHistory(`f(${display}) [${label}]`, resStr, mode, base);
+        recordHistory(`${label} (${display})`, resStr, mode, base);
       } catch {
         setDisplay('Error');
         setIsNewInput(true);

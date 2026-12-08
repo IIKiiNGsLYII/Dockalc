@@ -16,6 +16,14 @@ import type {
   ProgrammableKeyId,
 } from '@/types/calculator';
 import { getCornerRadiusClasses } from '@/lib/cornerRadius';
+import { describeKey } from '@/lib/customFormula';
+import { DEFAULT_KEY_HOTKEYS, type CustomButtonConfig } from '@/types/calculator';
+
+const keyTip = (c: CustomButtonConfig, id: ProgrammableKeyId) => {
+  const h = c.hotkey ?? DEFAULT_KEY_HOTKEYS[id];
+  const sc = h.enabled === false ? '' : ` (${h.modifier === 'None' ? h.key : `${h.modifier}+${h.key}`})`;
+  return `${c.label}: ${describeKey(c)}${sc}`;
+};
 
 interface KeypadProps {
   mode: CalcMode;
@@ -458,7 +466,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               reciprocalConfig.actionType !== 'default_unary' ? 'text-primary font-bold' : ''
             }`}
-            title={`Reciprocal / Programmable (${reciprocalConfig.label}) - Key: I`}
+            title={keyTip(reciprocalConfig, 'reciprocal')}
           >
             <span className="truncate">{reciprocalConfig.label}</span>
           </button>
@@ -484,7 +492,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               sqrConfig.actionType !== 'default_unary' ? 'text-primary font-bold' : ''
             }`}
-            title={`Square / Programmable (${sqrConfig.label}) - Key: Q`}
+            title={keyTip(sqrConfig, 'sqr')}
           >
             <span className="truncate">{sqrConfig.label}</span>
           </button>
@@ -510,7 +518,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               sqrtConfig.actionType !== 'default_unary' ? 'text-primary font-bold' : ''
             }`}
-            title={`Square root / Programmable (${sqrtConfig.label}) - Key: R`}
+            title={keyTip(sqrtConfig, 'sqrt')}
           >
             <span className="truncate">{sqrtConfig.label}</span>
           </button>
@@ -616,7 +624,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               customConfig.label !== '±' ? 'text-primary font-bold' : ''
             }`}
-            title={`Configurable Key (${customConfig.label}) - Key: ${settings.customButton?.hotkey || 'T'}`}
+            title={keyTip(customConfig, 'custom')}
           >
             <span className="truncate">{customConfig.label || '±'}</span>
           </button>

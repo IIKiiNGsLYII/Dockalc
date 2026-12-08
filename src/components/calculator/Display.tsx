@@ -345,7 +345,7 @@ export const Display: React.FC<DisplayProps> = ({
           onClick={handleCopy}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          title="Tap to copy, swipe left or right to delete digit"
+          title="Click to copy"
           style={{
             fontSize: `${getMainFontSizePx(formattedDisplay.length, settings.displayFontScale ?? 1.0)}px`,
             lineHeight: 1.08,

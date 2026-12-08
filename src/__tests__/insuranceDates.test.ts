@@ -89,3 +89,25 @@ describe('date input format', () => {
     expect(parseDateInput('12/2026')).toBeNull();
   });
 });
+
+import { describeKey, evalFormula } from '@/lib/customFormula';
+
+describe('key formulas', () => {
+  it('evaluates friendly syntax', () => {
+    expect(evalFormula('x * 245 / 365', 1200)).toBeCloseTo(805.479, 2);
+    expect(evalFormula('x × 15%', 1000)).toBe(150);
+    expect(evalFormula('2x + 1', 5)).toBe(11);
+    expect(evalFormula('√x', 81)).toBe(9);
+    expect(evalFormula('(x − 32) ÷ 9 × 5', 212)).toBe(100);
+    expect(evalFormula('x^2', 3)).toBe(9);
+  });
+  it('rejects unsafe or broken formulas', () => {
+    expect(() => evalFormula('alert(1)', 1)).toThrow();
+    expect(() => evalFormula('x * (2', 1)).toThrow();
+    expect(() => evalFormula('', 1)).toThrow();
+  });
+  it('describes keys in plain words', () => {
+    expect(describeKey({ label: 'Tax', actionType: 'tax', value: '8' })).toBe('Adds 8% tax');
+    expect(describeKey({ label: 'x²', actionType: 'default_unary', value: 'sqr' })).toBe('Square (x²)');
+  });
+});

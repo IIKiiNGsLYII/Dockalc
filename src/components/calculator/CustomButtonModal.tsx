@@ -20,6 +20,7 @@ import {
 import type { CustomActionType, CustomButtonConfig, ProgrammableKeyId, HotkeyModifier } from '@/types/calculator';
 import { DEFAULT_KEY_HOTKEYS } from '@/types/calculator';
 import { toast } from 'sonner';
+import { evalFormula, previewKey } from '@/lib/customFormula';
 
 interface CustomButtonModalProps {
   open: boolean;
@@ -65,6 +66,8 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
   const [hotkeyModifier, setHotkeyModifier] = useState<HotkeyModifier>(config.hotkey?.modifier ?? defaultHotkey.modifier);
   const [hotkeyKey, setHotkeyKey] = useState<string>(config.hotkey?.key ?? defaultHotkey.key);
   const [isRecordingKey, setIsRecordingKey] = useState<boolean>(false);
+  const [testX, setTestX] = useState('1200');
+  const formulaRef = React.useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setLabel(config.label);
@@ -103,9 +106,9 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
       ? [
           {
             type: 'default_unary' as CustomActionType,
-            title: `Default Math (${keyMeta.defaultLabel})`,
+            title: 'Original',
             badge: 'Original',
-            desc: `Restores original calculator math operation for this key`,
+            desc: `Puts back the key's normal ${keyMeta.defaultLabel} function`,
             icon: Calculator,
             valueLabel: 'Function ID',
             valuePlaceholder: keyMeta.defaultValue,
@@ -114,10 +117,28 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
         ]
       : []),
     {
+      type: 'formula',
+      title: 'Formula f(x)',
+      badge: 'f(x)',
+      desc: 'Your own math, where x is the number on the display',
+      icon: FunctionSquare,
+      valueLabel: 'Formula',
+      valuePlaceholder: 'x * 245 / 365',
+      presets: [
+        { name: 'Pro-rata (days left ÷ 365)', label: 'Pro-rata', value: 'x * 245 / 365' },
+        { name: 'Short-rate (90%)', label: 'Short-rate', value: 'x * 90%' },
+        { name: 'Commission (15%)', label: 'Comm 15%', value: 'x * 15%' },
+        { name: 'Monthly (÷ 12)', label: 'Monthly', value: 'x / 12' },
+        { name: 'Quarterly (÷ 4)', label: 'Quarterly', value: 'x / 4' },
+        { name: 'Add policy fee ($25)', label: '+Fee', value: 'x + 25' },
+        { name: '°F → °C', label: '°F→°C', value: '(x - 32) * 5 / 9' },
+      ],
+    },
+    {
       type: 'tax',
-      title: 'Sales Tax / VAT Addition',
+      title: 'Add tax',
       badge: '+%',
-      desc: 'Adds a percentage tax/VAT directly to the current value (e.g. $100 + 8% = $108)',
+      desc: 'Adds a percentage to the number ($100 + 8% = $108)',
       icon: Percent,
       valueLabel: 'Tax Rate (%)',
       valuePlaceholder: '8.25',
@@ -130,9 +151,9 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
     },
     {
       type: 'tip',
-      title: 'Gratuity & Tip Calculation',
+      title: 'Add tip',
       badge: 'Tip',
-      desc: 'Adds standard restaurant or service tip percentage to the amount',
+      desc: 'Adds a tip percentage to the number',
       icon: Percent,
       valueLabel: 'Tip Rate (%)',
       valuePlaceholder: '18',
@@ -145,9 +166,9 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
     },
     {
       type: 'multiplier',
-      title: 'Unit Multiplier / Conversion',
+      title: 'Multiply by',
       badge: '×Factor',
-      desc: 'Multiplies active value by a fixed conversion factor (miles to km, currencies, etc.)',
+      desc: 'Multiplies the number by a fixed factor (miles to km, etc.)',
       icon: ArrowRightLeft,
       valueLabel: 'Multiplication Factor',
       valuePlaceholder: '1.60934',
@@ -160,9 +181,9 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
     },
     {
       type: 'doubleZero',
-      title: 'Double Zero Key',
+      title: 'Type zeros',
       badge: '00',
-      desc: 'Appends "00" directly to input, ideal for fast financial, accounting, and cashier entries',
+      desc: 'Types 00 or 000 for fast money entry',
       icon: Binary,
       valueLabel: 'Appended Digits',
       valuePlaceholder: '00',
@@ -173,9 +194,9 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
     },
     {
       type: 'constant',
-      title: 'Scientific or Business Constant',
+      title: 'Constant',
       badge: 'Const',
-      desc: 'Injects an exact mathematical, physical, or custom numeric constant',
+      desc: 'Enters a fixed number',
       icon: Calculator,
       valueLabel: 'Constant Numeric Value',
       valuePlaceholder: '3.14159265',
@@ -183,21 +204,6 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
         { name: 'Golden Ratio φ (1.618)', label: 'φ', value: '1.6180339887' },
         { name: 'Speed of Light c (2.998e8)', label: 'c', value: '299792458' },
         { name: 'Euler Number e (2.718)', label: 'e', value: '2.718281828' },
-      ],
-    },
-    {
-      type: 'formula',
-      title: 'Custom Math Formula f(x)',
-      badge: 'f(x)',
-      desc: 'Evaluates dynamic algebraic expression where "x" is current value on display',
-      icon: FunctionSquare,
-      valueLabel: 'Formula Expression (using x)',
-      valuePlaceholder: 'x * x + 1',
-      presets: [
-        { name: 'Square & Plus 1 (x² + 1)', label: 'x²+1', value: 'x*x + 1' },
-        { name: 'Fahrenheit → Celsius ((x-32)*5/9)', label: '°F→°C', value: '(x-32)*5/9' },
-        { name: 'Monthly Payment (x / 12)', label: '÷12', value: 'x / 12' },
-        { name: 'Double (2 * x)', label: '2x', value: '2 * x' },
       ],
     },
   ];
@@ -266,22 +272,52 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
     onOpenChange(false);
   };
 
+  // Live "Try it" result for keys that use the display value.
+  let tryResult: { ok: true; text: string } | { ok: false; text: string } | null = null;
+  if (['tax', 'tip', 'multiplier', 'formula'].includes(actionType)) {
+    try {
+      const out = previewKey(actionType, value, Number(testX) || 0);
+      if (out !== null) tryResult = { ok: true, text: out.toLocaleString(undefined, { maximumFractionDigits: 6 }) };
+    } catch (e) {
+      tryResult = { ok: false, text: e instanceof Error ? e.message : 'Formula error' };
+    }
+  }
+
+  // Formula builder: insert a token at the cursor.
+  const insertToken = (tok: string) => {
+    const el = formulaRef.current;
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
+    const next = value.slice(0, start) + tok + value.slice(end);
+    setValue(next);
+    requestAnimationFrame(() => {
+      el?.focus();
+      const pos = start + tok.length;
+      el?.setSelectionRange(pos, pos);
+    });
+  };
+  const TOKENS: [string, string][] = [
+    ['x', 'x'], ['+', ' + '], ['−', ' - '], ['×', ' * '], ['÷', ' / '], ['(', '('], [')', ')'], ['%', '%'], ['^', '^'], ['√', '√('],
+  ];
+  const fieldClass =
+    'w-full px-2.5 py-1.5 text-xs rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary font-mono';
+  const sectionTitle = 'text-[10px] font-bold uppercase tracking-wider text-muted-foreground';
+  const hotkeyText = hotkeyEnabled ? (hotkeyModifier === 'None' ? hotkeyKey || defaultHotkey.key : `${hotkeyModifier}+${hotkeyKey || defaultHotkey.key}`) : 'Off';
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[calc(100%-2rem)] md:max-w-lg max-h-[90vh] overflow-y-auto p-0">
-        <DialogHeader className="p-4 md:p-5 pb-3 border-b border-border/40">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+      <DialogContent className="z-[60] max-w-[calc(100%-2rem)] md:max-w-2xl max-h-[90vh] p-0 flex flex-col overflow-hidden">
+        <DialogHeader className="px-4 md:px-5 py-3 border-b border-border/40 shrink-0">
+          <div className="flex items-center justify-between gap-2 pr-6">
+            <div className="flex items-center gap-2 min-w-0">
               <Cog className="w-5 h-5 text-primary shrink-0" />
-              <DialogTitle className="text-base md:text-lg font-bold">
-                Program Key: {keyMeta.name}
-              </DialogTitle>
+              <DialogTitle className="text-base font-bold truncate">Program Key: {keyMeta.name}</DialogTitle>
             </div>
             {keyId !== 'custom' && (
               <button
                 type="button"
                 onClick={handleResetToDefault}
-                className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-1 rounded-md border border-border/50 hover:bg-muted cursor-pointer transition-colors"
+                className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-1 rounded-md border border-border/50 hover:bg-muted cursor-pointer transition-colors shrink-0"
                 title="Reset key to original function"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -289,298 +325,191 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
               </button>
             )}
           </div>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Select an action behavior and choose a preset or customize parameters below.
-          </DialogDescription>
+          <DialogDescription className="text-xs text-muted-foreground">Pick what the key does on the left, then set it up on the right.</DialogDescription>
         </DialogHeader>
 
-        <div className="p-4 md:p-5 space-y-4">
-          {/* Unified Action Behavior & Presets */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                <span>Action Behavior & Quick Presets</span>
-              </label>
-              <span className="text-[11px] text-muted-foreground">
-                Click behavior card or tap a preset chip
-              </span>
-            </div>
-
-            <div className="space-y-2">
-              {ACTION_GROUPS.map((group) => {
-                const isSelected = actionType === group.type;
-                const IconComponent = group.icon;
-
-                return (
-                  <div
-                    key={group.type}
-                    className={`rounded-xl border transition-all p-2.5 sm:p-3 ${
-                      isSelected
-                        ? 'border-primary bg-primary/10 ring-1 ring-primary/40 shadow-xs'
-                        : 'border-border/60 bg-card/60 hover:border-border hover:bg-muted/40'
-                    }`}
-                  >
-                    <div
-                      className="flex items-start justify-between gap-2 cursor-pointer select-none"
-                      onClick={() => handleSelectAction(group)}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
-                            isSelected
-                              ? 'bg-primary text-primary-foreground border-primary'
-                              : 'bg-muted text-muted-foreground border-border/50'
-                          }`}
-                        >
-                          <IconComponent className="w-3.5 h-3.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-foreground">{group.title}</span>
-                            <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-muted/80 text-primary border border-border/50">
-                              {group.badge}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
-                            {group.desc}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="shrink-0 pt-0.5">
-                        <div
-                          className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                            isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
-                          }`}
-                        >
-                          {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Integrated Presets row for this action */}
-                    {group.presets.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-border/40 flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] font-medium text-muted-foreground mr-1">Presets:</span>
-                        {group.presets.map((preset) => {
-                          const isPresetActive = isSelected && label === preset.label && value === preset.value;
-                          return (
-                            <button
-                              key={preset.name}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleApplyPreset(preset, group.type);
-                              }}
-                              className={`px-2 py-0.5 text-[11px] rounded-md border transition-all cursor-pointer ${
-                                isPresetActive
-                                  ? 'bg-primary text-primary-foreground font-semibold border-primary shadow-xs'
-                                  : 'bg-background hover:bg-muted border-border/60 text-foreground/80 hover:text-foreground'
-                              }`}
-                            >
-                              {preset.name}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+        <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-[11rem_1fr]">
+          {/* Left: key types */}
+          <div className="border-b sm:border-b-0 sm:border-r border-border/40 p-2 flex sm:flex-col flex-wrap gap-1 sm:overflow-y-auto">
+            {ACTION_GROUPS.map((group) => {
+              const on = actionType === group.type;
+              const Icon = group.icon;
+              return (
+                <button
+                  key={group.type}
+                  type="button"
+                  onClick={() => handleSelectAction(group)}
+                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold cursor-pointer transition-colors ${
+                    on ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{group.title}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Key Parameters & Appearance */}
-          <div className="p-3.5 rounded-xl border border-border/50 bg-card/60 space-y-3">
-            <div className="text-xs font-semibold text-foreground flex items-center justify-between">
-              <span>Button Appearance & Configuration</span>
-              <span className="text-[10px] text-muted-foreground">Live Keypad Preview</span>
+          {/* Right: settings for the chosen type */}
+          <div className="overflow-y-auto p-4 space-y-4">
+            <div>
+              <div className="text-sm font-bold text-foreground">{currentGroup.title}</div>
+              <p className="text-[11px] text-muted-foreground">{currentGroup.desc}</p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Button Label */}
-              <div>
-                <label className="text-[11px] font-medium text-muted-foreground mb-1 block">
-                  Keypad Display Label
-                </label>
-                <input
-                  type="text"
-                  value={label}
-                  onChange={(e) => setLabel(e.target.value)}
-                  placeholder="e.g. Tax +8%, 00, mi→km"
-                  maxLength={12}
-                  className="w-full px-3 py-1.5 text-xs rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary font-mono"
-                />
-                <span className="text-[10px] text-muted-foreground mt-0.5 block">
-                  Shown on button (max 12 chars)
-                </span>
+            {currentGroup.presets.length > 0 && (
+              <div className="space-y-1.5">
+                <div className={sectionTitle}>Presets</div>
+                <div className="flex flex-wrap gap-1">
+                  {currentGroup.presets.map((preset) => {
+                    const on = label === preset.label && value === preset.value;
+                    return (
+                      <button
+                        key={preset.name}
+                        type="button"
+                        onClick={() => handleApplyPreset(preset, currentGroup.type)}
+                        className={`px-2 py-0.5 text-[11px] rounded-md border cursor-pointer transition-colors ${
+                          on ? 'bg-primary text-primary-foreground border-primary font-semibold' : 'bg-background hover:bg-muted border-border/60 text-foreground/80 hover:text-foreground'
+                        }`}
+                      >
+                        {preset.name}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+            )}
 
-              {/* Value Input */}
-              {actionType !== 'doubleZero' && (
+            <div className="grid grid-cols-1 sm:grid-cols-[9rem_1fr] gap-3">
+              <div>
+                <label className={`${sectionTitle} mb-1 block`}>Name on key</label>
+                <input type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Pro-rata" maxLength={12} className={fieldClass} />
+                <span className="text-[10px] text-muted-foreground mt-0.5 block">Also shown in History</span>
+              </div>
+              {actionType !== 'doubleZero' && actionType !== 'default_unary' && (
                 <div>
-                  <label className="text-[11px] font-medium text-muted-foreground mb-1 block">
-                    {currentGroup.valueLabel}
-                  </label>
+                  <label className={`${sectionTitle} mb-1 block`}>{currentGroup.valueLabel}</label>
                   <input
+                    ref={actionType === 'formula' ? formulaRef : undefined}
                     type="text"
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder={currentGroup.valuePlaceholder}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                    className={fieldClass}
                   />
-                  <span className="text-[10px] text-muted-foreground mt-0.5 block truncate">
-                    {actionType === 'formula' ? 'Use x as input variable' : 'Numerical value applied'}
-                  </span>
+                  {actionType === 'formula' && (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {TOKENS.map(([show, tok]) => (
+                        <button
+                          key={show}
+                          type="button"
+                          onClick={() => insertToken(tok)}
+                          className="min-w-7 h-7 px-1.5 rounded-md border border-border/60 bg-muted/40 hover:bg-muted text-xs font-mono font-bold text-foreground cursor-pointer"
+                          title={show === 'x' ? 'The number on the display' : show === '%' ? '15% means 0.15' : `Insert ${show}`}
+                        >
+                          {show}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* Live Keypad Button Preview */}
-            <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs">
-              <span className="text-[11px] text-muted-foreground">Resulting key preview:</span>
-              <div className="flex items-center gap-2">
-                <div className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-mono font-bold text-xs shadow-xs border border-primary/50">
-                  {label || 'Custom'}
-                </div>
-                <span className="text-[11px] text-muted-foreground">
-                  ({currentGroup.badge}: {value || '—'})
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Hotkey Combination (Modifier + User-Defined Key) */}
-          <div className="p-3.5 rounded-xl border border-border/50 bg-card/60 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Keyboard className="w-4 h-4 text-primary" />
-                <span className="text-xs font-semibold text-foreground">Hotkey Combination</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleResetHotkeyOnly}
-                className="text-[10px] text-primary hover:underline cursor-pointer"
-                title={`Reset to default (${defaultHotkey.modifier === 'None' ? defaultHotkey.key : `${defaultHotkey.modifier} + ${defaultHotkey.key}`})`}
-              >
-                Reset Default ({defaultHotkey.modifier === 'None' ? defaultHotkey.key : `${defaultHotkey.modifier}+${defaultHotkey.key}`})
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-xs font-medium text-foreground">Enable Key Shortcut</span>
-                <p className="text-[10px] text-muted-foreground">Trigger this programmable key via keyboard shortcut (single key or with modifier)</p>
-              </div>
-              <input
-                type="checkbox"
-                checked={hotkeyEnabled}
-                onChange={(e) => setHotkeyEnabled(e.target.checked)}
-                className="w-4 h-4 accent-primary rounded cursor-pointer"
-              />
-            </div>
-
-            {hotkeyEnabled && (
-              <div className="space-y-2.5 pt-2 border-t border-border/40">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                  {/* Modifier Key Selection */}
-                  <div>
-                    <label className="text-[11px] font-medium text-muted-foreground mb-1 block">
-                      Modifier (Optional)
-                    </label>
-                    <div className="grid grid-cols-5 gap-1">
-                      {([
-                        { id: 'None', label: 'None' },
-                        { id: 'Alt', label: 'Alt' },
-                        { id: 'Ctrl', label: 'Ctrl' },
-                        { id: 'Shift', label: 'Shift' },
-                        { id: 'Meta', label: 'Cmd' },
-                      ] as { id: HotkeyModifier; label: string }[]).map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setHotkeyModifier(item.id)}
-                          className={`py-1 text-xs rounded-md border font-mono font-semibold transition-all cursor-pointer ${
-                            hotkeyModifier === item.id
-                              ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                              : 'bg-background hover:bg-muted border-border/60 text-muted-foreground'
-                          }`}
-                          title={item.id === 'None' ? 'No modifier key (trigger with single key directly)' : `Require ${item.label} modifier`}
-                        >
-                          {item.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Single or Secondary Key Input */}
-                  <div>
-                    <label className="text-[11px] font-medium text-muted-foreground mb-1 block">
-                      {hotkeyModifier === 'None' ? 'Single Key Input' : 'Secondary Key Input'}
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="text"
-                        value={hotkeyKey}
-                        onChange={(e) => setHotkeyKey(e.target.value.slice(-1).toUpperCase())}
-                        placeholder={defaultHotkey.key}
-                        maxLength={1}
-                        className="w-16 px-2.5 py-1 text-center font-mono font-bold text-xs rounded-lg bg-background border border-border text-foreground uppercase focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setIsRecordingKey(true)}
-                        className={`flex-1 py-1 px-2 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
-                          isRecordingKey
-                            ? 'bg-primary text-primary-foreground border-primary animate-pulse'
-                            : 'bg-muted hover:bg-muted/80 text-foreground border-border/60'
-                        }`}
-                      >
-                        {isRecordingKey ? 'Press any key...' : 'Capture Key'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Hotkey Preview Display */}
-                <div className="flex items-center justify-between text-xs pt-1.5">
-                  <span className="text-[11px] text-muted-foreground">Active Shortcut:</span>
-                  <div className="flex items-center gap-1 font-mono">
-                    {hotkeyModifier !== 'None' && (
-                      <>
-                        <kbd className="px-2 py-0.5 rounded bg-muted border border-border text-xs font-bold text-foreground shadow-xs">
-                          {hotkeyModifier}
-                        </kbd>
-                        <span className="text-muted-foreground">+</span>
-                      </>
-                    )}
-                    <kbd className="px-2 py-0.5 rounded bg-muted border border-border text-xs font-bold text-primary shadow-xs">
-                      {hotkeyKey || defaultHotkey.key}
-                    </kbd>
-                    {hotkeyModifier === 'None' && (
-                      <span className="text-[10px] text-muted-foreground ml-1 font-sans">(Single key)</span>
-                    )}
-                  </div>
-                </div>
+            {/* Try it */}
+            {tryResult && (
+              <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5 flex flex-wrap items-center gap-2">
+                <span className={sectionTitle}>Try it</span>
+                <span className="text-[11px] text-muted-foreground">if the display shows</span>
+                <input
+                  value={testX}
+                  onChange={(e) => setTestX(e.target.value)}
+                  inputMode="decimal"
+                  className="w-24 px-2 py-0.5 text-xs rounded-md bg-background border border-border font-mono font-bold text-right focus:outline-none focus:ring-2 focus:ring-primary"
+                  aria-label="Test number"
+                />
+                <span className="text-[11px] text-muted-foreground">the key gives</span>
+                <span className={`font-mono font-bold text-sm ${tryResult.ok ? 'text-primary' : 'text-destructive'}`}>{tryResult.ok ? tryResult.text : `⚠ ${tryResult.text}`}</span>
               </div>
             )}
-          </div>
 
-          {/* Action Footer */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/40">
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="px-3.5 py-1.5 rounded-lg bg-muted text-muted-foreground hover:text-foreground text-xs font-medium cursor-pointer transition-colors"
-            >
+            {/* Hotkey */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className={`${sectionTitle} flex items-center gap-1.5`}>
+                  <Keyboard className="w-3.5 h-3.5" /> Shortcut
+                </label>
+                <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground cursor-pointer">
+                  <input type="checkbox" checked={hotkeyEnabled} onChange={(e) => setHotkeyEnabled(e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
+                  On
+                </label>
+              </div>
+              {hotkeyEnabled && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {([
+                    { id: 'None', label: 'None' },
+                    { id: 'Alt', label: 'Alt' },
+                    { id: 'Ctrl', label: 'Ctrl' },
+                    { id: 'Shift', label: 'Shift' },
+                  ] as { id: HotkeyModifier; label: string }[]).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setHotkeyModifier(item.id)}
+                      className={`px-2 py-1 text-[11px] rounded-md border font-mono font-semibold cursor-pointer ${
+                        hotkeyModifier === item.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-background hover:bg-muted border-border/60 text-muted-foreground'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                  <span className="text-muted-foreground text-xs">+</span>
+                  <input
+                    type="text"
+                    value={hotkeyKey}
+                    onChange={(e) => setHotkeyKey(e.target.value.slice(-1).toUpperCase())}
+                    placeholder={defaultHotkey.key}
+                    maxLength={1}
+                    aria-label="Shortcut key"
+                    className="w-10 px-1 py-1 text-center font-mono font-bold text-xs rounded-md bg-background border border-border uppercase focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsRecordingKey(true)}
+                    className={`px-2 py-1 rounded-md text-[11px] font-medium border cursor-pointer ${
+                      isRecordingKey ? 'bg-primary text-primary-foreground border-primary animate-pulse' : 'bg-muted hover:bg-muted/80 text-foreground border-border/60'
+                    }`}
+                  >
+                    {isRecordingKey ? 'Press a key…' : 'Capture'}
+                  </button>
+                  <button type="button" onClick={handleResetHotkeyOnly} className="text-[10px] text-primary hover:underline cursor-pointer ml-auto">
+                    Default
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Footer: preview + save */}
+        <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-2.5 border-t border-border/40">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-mono font-bold text-xs shadow-xs truncate max-w-[9rem]">{label || 'Custom'}</div>
+            <span className="text-[11px] text-muted-foreground truncate">{hotkeyText}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg bg-muted text-muted-foreground hover:text-foreground text-xs font-medium cursor-pointer">
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 cursor-pointer flex items-center gap-1.5 shadow-xs transition-colors"
+              disabled={actionType === 'formula' && tryResult?.ok === false}
+              className="px-4 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 cursor-pointer flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              title={actionType === 'formula' && tryResult?.ok === false ? 'Fix the formula first' : undefined}
             >
               <Check className="w-3.5 h-3.5" />
-              Save Configuration
+              Save
             </button>
           </div>
         </div>
@@ -588,4 +517,3 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
     </Dialog>
   );
 };
-
