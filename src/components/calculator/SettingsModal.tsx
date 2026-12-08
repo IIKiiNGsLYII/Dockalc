@@ -824,8 +824,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             }}
                             className={`px-2 py-1.5 rounded-lg border text-left flex flex-col cursor-pointer transition-all ${
                               settings.defaultWindowWidth === preset.w && settings.defaultWindowHeight === preset.h
-                                ? `border-current ring-2 ring-current/30 font-bold shadow-xs ${themeClasses.card} ${themeClasses.accent}`
-                                : `border-border/60 hover:border-current/40 ${themeClasses.subCard} text-foreground`
+                                ? `border-current ring-2 ring-primary/30 font-bold shadow-xs ${themeClasses.card} ${themeClasses.accent}`
+                                : `border-border/60 hover:border-primary/40 ${themeClasses.subCard} text-foreground`
                             }`}
                           >
                             <span className={`text-xs font-semibold ${settings.defaultWindowWidth === preset.w && settings.defaultWindowHeight === preset.h ? themeClasses.accent : themeClasses.heading}`}>{preset.label}</span>
@@ -867,8 +867,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }}
                         className={`flex items-start justify-between p-2.5 rounded-xl border transition-all text-left cursor-pointer ${
                           isActive
-                            ? `border-current ring-2 ring-current/30 font-semibold shadow-xs ${themeClasses.card} ${themeClasses.accent}`
-                            : `border-border/60 hover:border-current/40 ${themeClasses.subCard}`
+                            ? `border-current ring-2 ring-primary/30 font-semibold shadow-xs ${themeClasses.card} ${themeClasses.accent}`
+                            : `border-border/60 hover:border-primary/40 ${themeClasses.subCard}`
                         }`}
                       >
                         <div className="flex flex-col min-w-0 flex-1 pr-1.5">
@@ -905,8 +905,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }}
                         className={`flex items-start justify-between p-2.5 rounded-xl border transition-all text-left cursor-pointer ${
                           isCustomTheme
-                            ? `border-current ring-2 ring-current/30 font-semibold shadow-xs ${themeClasses.card} ${themeClasses.accent}`
-                            : `border-border/60 hover:border-current/40 ${themeClasses.subCard}`
+                            ? `border-current ring-2 ring-primary/30 font-semibold shadow-xs ${themeClasses.card} ${themeClasses.accent}`
+                            : `border-border/60 hover:border-primary/40 ${themeClasses.subCard}`
                         }`}
                       >
                         <div className="flex items-start gap-2 min-w-0 flex-1 pr-1.5">
@@ -2011,7 +2011,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               onOpenCustomModal();
                             }
                           }}
-                          className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${themeClasses.input} hover:border-current/40`}
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${themeClasses.input} hover:border-primary/40`}
                         >
                           <Cog className="w-3.5 h-3.5 text-muted-foreground" />
                           <span>Program</span>

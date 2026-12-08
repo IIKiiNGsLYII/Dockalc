@@ -192,11 +192,12 @@ export const Display: React.FC<DisplayProps> = ({
                   </button>
                 ))}
               </div>
-            ) : (
+            ) : mode !== 'scientific' ? (
+              // Scientific shows its angle unit on the toggle button below instead.
               <span className={`text-xs font-mono font-semibold tracking-wider uppercase ${isNordic ? 'text-[#475569]' : 'text-[var(--display-dim)]'}`}>
-                {mode === 'scientific' ? angleUnit : 'DEC'}
+                DEC
               </span>
-            )}
+            ) : null}
 
             {mode === 'scientific' && (
               <button
