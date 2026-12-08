@@ -1788,7 +1788,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div>
                     <span className={`text-xs font-bold ${themeClasses.heading}`}>Display Text Size</span>
                     <p className={`text-[11px] ${themeClasses.muted} mt-0.5`}>
-                      Size of the numbers in the calculator display. The preview is actual size.
+                      Size of the display numbers. The preview shows the smallest window; bigger windows scale up to 1.5×.
                     </p>
                   </div>
                   <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md border shrink-0 ${themeClasses.accent} ${themeClasses.subCard}`}>
@@ -2061,7 +2061,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                     <div className="flex items-center justify-between">
                       <span className={themeClasses.muted}>Custom Key:</span>
-                      <span className="px-1.5 py-0.5 rounded bg-muted font-bold text-foreground">M</span>
+                      <span className="px-1.5 py-0.5 rounded bg-muted font-bold text-foreground">
+                        {(() => {
+                          const h = settings.programmableKeys?.custom?.hotkey ?? settings.customButton?.hotkey ?? DEFAULT_KEY_HOTKEYS.custom;
+                          return h.enabled === false ? 'M' : `M or ${h.modifier === 'None' ? h.key : `${h.modifier}+${h.key}`}`;
+                        })()}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className={themeClasses.muted}>Always-on-Top:</span>

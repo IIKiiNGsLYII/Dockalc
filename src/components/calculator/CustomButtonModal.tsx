@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import type { CustomActionType, CustomButtonConfig, ProgrammableKeyId, HotkeyModifier } from '@/types/calculator';
+import type { CustomActionType, CustomButtonConfig, ProgrammableKeyId, HotkeyModifier, SavedFormula } from '@/types/calculator';
 import { DEFAULT_KEY_HOTKEYS } from '@/types/calculator';
 import { toast } from 'sonner';
 import { evalFormula, previewKey } from '@/lib/customFormula';
@@ -28,6 +28,8 @@ interface CustomButtonModalProps {
   config: CustomButtonConfig;
   onSave: (config: CustomButtonConfig) => void;
   keyId?: ProgrammableKeyId;
+  savedFormulas?: SavedFormula[];
+  onSavedFormulasChange?: (list: SavedFormula[]) => void;
 }
 
 const DEFAULT_KEY_INFO: Record<ProgrammableKeyId, { name: string; defaultLabel: string; defaultAction: CustomActionType; defaultValue: string }> = {
@@ -54,6 +56,8 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
   config,
   onSave,
   keyId = 'custom',
+  savedFormulas = [],
+  onSavedFormulasChange,
 }) => {
   const [label, setLabel] = useState(config.label);
   const [actionType, setActionType] = useState<CustomActionType>(config.actionType);
@@ -415,6 +419,62 @@ export const CustomButtonModal: React.FC<CustomButtonModalProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Formula library */}
+            {actionType === 'formula' && onSavedFormulasChange && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <div className={sectionTitle}>My formulas</div>
+                  <button
+                    type="button"
+                    disabled={!label.trim() || !value.trim() || tryResult?.ok === false}
+                    onClick={() => {
+                      const entry = { name: label.trim(), formula: value.trim() };
+                      onSavedFormulasChange([...savedFormulas.filter((f) => f.name !== entry.name), entry]);
+                      toast.success(`Saved "${entry.name}" to My formulas`);
+                    }}
+                    className="text-[11px] font-semibold text-primary hover:underline cursor-pointer disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed"
+                  >
+                    + Save this formula
+                  </button>
+                </div>
+                {savedFormulas.length === 0 ? (
+                  <p className="text-[11px] text-muted-foreground">Save formulas here, then right-click the custom key to switch between them.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-1">
+                    {savedFormulas.map((f) => {
+                      const on = label === f.name && value === f.formula;
+                      return (
+                        <span
+                          key={f.name}
+                          className={`inline-flex items-center rounded-md border text-[11px] ${on ? 'bg-primary text-primary-foreground border-primary' : 'bg-background border-border/60 text-foreground'}`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLabel(f.name);
+                              setValue(f.formula);
+                            }}
+                            className="pl-2 pr-1 py-0.5 font-semibold cursor-pointer"
+                            title={f.formula}
+                          >
+                            {f.name}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onSavedFormulasChange(savedFormulas.filter((x) => x.name !== f.name))}
+                            className="px-1 py-0.5 opacity-60 hover:opacity-100 cursor-pointer"
+                            aria-label={`Remove ${f.name}`}
+                          >
+                            ×
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Try it */}
             {tryResult && (

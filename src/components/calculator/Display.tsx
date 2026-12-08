@@ -51,6 +51,10 @@ export const getMainFontSizePx = (len: number, scale: number) => {
   return Math.round(basePx * (scale || 1.0));
 };
 export const getEquationFontSizePx = (scale: number) => Math.round(16 * (scale || 1.0));
+
+// Numbers grow with the display's width: the base size fits a 340px-wide display, and wider windows scale it up to 1.5×.
+const DISPLAY_BASE_WIDTH = 340;
+export const scaledFont = (px: number) => `clamp(${px}px, ${((px * 100) / DISPLAY_BASE_WIDTH).toFixed(2)}cqw, ${Math.round(px * 1.5)}px)`;
 const getEquationLabelFontSizePx = (scale: number) => Math.round(11 * (scale || 1.0));
 
 export const Display: React.FC<DisplayProps> = ({
@@ -158,7 +162,7 @@ export const Display: React.FC<DisplayProps> = ({
       {/* Calculation Display Shell (Switches to clean light mode with matching text in Nordic theme) */}
       <div
         style={getDisplayColorVars(theme.id)}
-        className={`relative ${cornerClasses.card} p-3 sm:p-3.5 border transition-all ${
+        className={`relative [container-type:inline-size] ${cornerClasses.card} p-3 sm:p-3.5 border transition-all ${
           `${theme.classes.displayBg} ${theme.classes.displayText} shadow-inner`
         } ${
           settings.funMatrixGlow
@@ -300,7 +304,7 @@ export const Display: React.FC<DisplayProps> = ({
               Equation
             </span>
             <span
-              style={{ fontSize: `${getEquationFontSizePx(settings.displayFontScale ?? 1.0)}px` }}
+              style={{ fontSize: scaledFont(getEquationFontSizePx(settings.displayFontScale ?? 1.0)) }}
               className={`font-mono font-medium overflow-x-auto whitespace-nowrap scrollbar-none ml-2 text-right flex-1 ${
                 isNordic ? 'text-[#0F172A]' : 'text-[var(--display-text)]'
               }`}
@@ -347,7 +351,7 @@ export const Display: React.FC<DisplayProps> = ({
           onTouchEnd={handleTouchEnd}
           title="Click to copy"
           style={{
-            fontSize: `${getMainFontSizePx(formattedDisplay.length, settings.displayFontScale ?? 1.0)}px`,
+            fontSize: scaledFont(getMainFontSizePx(formattedDisplay.length, settings.displayFontScale ?? 1.0)),
             lineHeight: 1.08,
             fontWeight: 'var(--app-number-font-weight, 500)',
           }}
@@ -446,7 +450,7 @@ export const Display: React.FC<DisplayProps> = ({
               Equation
             </span>
             <span
-              style={{ fontSize: `${getEquationFontSizePx(settings.displayFontScale ?? 1.0)}px` }}
+              style={{ fontSize: scaledFont(getEquationFontSizePx(settings.displayFontScale ?? 1.0)) }}
               className={`font-mono font-medium overflow-x-auto whitespace-nowrap scrollbar-none ml-2 text-right flex-1 ${
                 isNordic ? 'text-[#0F172A]' : 'text-[var(--display-text)]'
               }`}

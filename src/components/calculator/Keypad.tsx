@@ -17,7 +17,7 @@ import type {
 } from '@/types/calculator';
 import { getCornerRadiusClasses } from '@/lib/cornerRadius';
 import { describeKey } from '@/lib/customFormula';
-import { DEFAULT_KEY_HOTKEYS, type CustomButtonConfig } from '@/types/calculator';
+import { DEFAULT_KEY_HOTKEYS, type CustomButtonConfig, type SavedFormula } from '@/types/calculator';
 
 const keyTip = (c: CustomButtonConfig, id: ProgrammableKeyId) => {
   const h = c.hotkey ?? DEFAULT_KEY_HOTKEYS[id];
@@ -51,6 +51,8 @@ interface KeypadProps {
   theme: CalculatorTheme;
   settings: CalculatorSettings;
   onCustomButton?: () => void;
+  /** Right-click the custom key to switch it to a saved formula. */
+  onPickFormula?: (f: SavedFormula) => void;
   onOpenCustomModal?: () => void;
   onProgrammableKey?: (keyId: ProgrammableKeyId) => void;
   onOpenProgrammableModal?: (keyId: ProgrammableKeyId) => void;
@@ -87,6 +89,7 @@ export const Keypad: React.FC<KeypadProps> = ({
   theme,
   settings,
   onCustomButton,
+  onPickFormula,
   onOpenCustomModal,
   onProgrammableKey,
   onOpenProgrammableModal,
@@ -131,6 +134,22 @@ export const Keypad: React.FC<KeypadProps> = ({
   };
 
   const customConfig = progKeys.custom || settings.customButton || { label: '÷12', actionType: 'formula', value: 'x / 12' };
+  const savedFormulas = settings.savedFormulas ?? [];
+  const [formulaMenuOpen, setFormulaMenuOpen] = React.useState(false);
+  const formulaMenuRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!formulaMenuOpen) return;
+    const close = (e: MouseEvent) => {
+      if (!formulaMenuRef.current?.contains(e.target as Node)) setFormulaMenuOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFormulaMenuOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [formulaMenuOpen]);
   const reciprocalConfig = progKeys.reciprocal || { label: '1/x', actionType: 'default_unary', value: '1/x' };
   const sqrConfig = progKeys.sqr || { label: 'x²', actionType: 'default_unary', value: 'sqr' };
   const sqrtConfig = progKeys.sqrt || { label: '√', actionType: 'default_unary', value: '√x' };
@@ -618,13 +637,42 @@ export const Keypad: React.FC<KeypadProps> = ({
 
         {/* ROW 6: ± (custom/prog) , 0 , . , = */}
         <div className="relative group h-full">
+          {formulaMenuOpen && savedFormulas.length > 0 && (
+            <div
+              ref={formulaMenuRef}
+              className="absolute bottom-full left-0 mb-1 z-30 min-w-[11rem] p-1 rounded-lg border border-border bg-popover shadow-lg flex flex-col"
+            >
+              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Switch formula</div>
+              {savedFormulas.map((f) => (
+                <button
+                  key={f.name + f.formula}
+                  type="button"
+                  onClick={() => {
+                    onPickFormula?.(f);
+                    setFormulaMenuOpen(false);
+                  }}
+                  className={`flex items-center justify-between gap-3 px-2 py-1 rounded-md text-xs text-left cursor-pointer hover:bg-muted ${
+                    customConfig.label === f.name && customConfig.value === f.formula ? 'text-primary font-bold' : 'text-foreground'
+                  }`}
+                >
+                  <span className="font-semibold">{f.name}</span>
+                  <span className="font-mono text-[10px] text-muted-foreground truncate max-w-[7rem]">{f.formula}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <button
             type="button"
+            onContextMenu={(e) => {
+              if (!onPickFormula || savedFormulas.length === 0) return;
+              e.preventDefault();
+              setFormulaMenuOpen((o) => !o);
+            }}
             onClick={() => onProgrammableKey ? onProgrammableKey('custom') : onCustomButton ? onCustomButton() : onUnary('±')}
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               customConfig.label !== '±' ? 'text-primary font-bold' : ''
             }`}
-            title={keyTip(customConfig, 'custom')}
+            title={`${keyTip(customConfig, 'custom')}${savedFormulas.length && onPickFormula ? ' · Right-click to switch formula' : ''}`}
           >
             <span className="truncate">{customConfig.label || '±'}</span>
           </button>

@@ -209,7 +209,8 @@ export function formatBaseBigInt(val: bigint, base: NumberBase, width: BitWidth)
       return unsigned.toString(2);
     case 'DEC':
     default:
-      return unsigned.toString(10);
+      // Decimal reads as signed two's complement, so 0xFF…FF shows as -1
+      return clampBigInt(val, width, true).toString(10);
   }
 }
 

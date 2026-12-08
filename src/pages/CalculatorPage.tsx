@@ -729,6 +729,11 @@ export const CalculatorPage: React.FC = () => {
                     theme={activeTheme}
                     settings={calc.settings}
                     onCustomButton={calc.executeCustomButton}
+                    onPickFormula={(f) => {
+                      const cur = calc.settings.programmableKeys?.custom ?? calc.settings.customButton;
+                      calc.updateProgrammableKey('custom', { ...cur, label: f.name, actionType: 'formula', value: f.formula });
+                      toast.success(`Custom key now runs ${f.name}`);
+                    }}
                     onOpenCustomModal={() => {
                       setActiveProgrammableKey('custom');
                       setCustomModalOpen(true);
@@ -959,6 +964,8 @@ export const CalculatorPage: React.FC = () => {
         keyId={activeProgrammableKey}
         config={calc.settings.programmableKeys?.[activeProgrammableKey] || calc.settings.customButton}
         onSave={(newCfg) => calc.updateProgrammableKey(activeProgrammableKey, newCfg)}
+        savedFormulas={calc.settings.savedFormulas ?? []}
+        onSavedFormulasChange={(list) => calc.updateSettings({ savedFormulas: list })}
       />
       <MilestoneCelebrationModal
         achievement={calc.newlyUnlockedMilestone}

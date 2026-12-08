@@ -45,6 +45,11 @@ export const DEFAULT_KEY_HOTKEYS: Record<ProgrammableKeyId, HotkeyCombination> =
   custom: { enabled: true, modifier: 'Alt', key: 'K' },
 };
 
+export interface SavedFormula {
+  name: string;
+  formula: string;
+}
+
 export interface CustomButtonConfig {
   label: string;
   actionType: CustomActionType;
@@ -114,6 +119,7 @@ export interface CalculatorSettings {
   showEquationBar?: boolean;
   equationBarPosition?: 'top' | 'bottom';
   customButton: CustomButtonConfig;
+  savedFormulas?: SavedFormula[]; // formula library for programmable keys
   programmableKeys?: ProgrammableKeysConfig;
   alwaysOnTop: boolean;
   windowOpacity: number;
