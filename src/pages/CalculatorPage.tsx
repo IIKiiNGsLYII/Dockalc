@@ -52,6 +52,7 @@ export const CalculatorPage: React.FC = () => {
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [formulaModalOpen, setFormulaModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const programFromSettings = useRef(false); // closing the Program window returns to Settings > Keys
   const [gadgetsModalOpen, setGadgetsModalOpen] = useState(false);
   const [gadgetsInitialTab, setGadgetsInitialTab] = useState<'dice' | 'target24' | 'sprint' | 'badges'>('dice');
 
@@ -926,10 +927,12 @@ export const CalculatorPage: React.FC = () => {
         theme={activeTheme}
         customThemeStyle={customThemeStyle}
         onOpenCustomModal={() => {
+          programFromSettings.current = true;
           setActiveProgrammableKey('custom');
           setCustomModalOpen(true);
         }}
         onOpenProgrammableModal={(keyId) => {
+          programFromSettings.current = true;
           setActiveProgrammableKey(keyId);
           setCustomModalOpen(true);
         }}
@@ -946,7 +949,13 @@ export const CalculatorPage: React.FC = () => {
       />
       <CustomButtonModal
         open={customModalOpen}
-        onOpenChange={setCustomModalOpen}
+        onOpenChange={(o) => {
+          setCustomModalOpen(o);
+          if (!o && programFromSettings.current) {
+            programFromSettings.current = false;
+            setSettingsModalOpen(true);
+          }
+        }}
         keyId={activeProgrammableKey}
         config={calc.settings.programmableKeys?.[activeProgrammableKey] || calc.settings.customButton}
         onSave={(newCfg) => calc.updateProgrammableKey(activeProgrammableKey, newCfg)}
