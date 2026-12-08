@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { CalendarDays } from 'lucide-react';
-import { addDays, addMonths, dateDifference, dayOfYear, todayIso } from '@/lib/dateMath';
+import { type DateFormat, addDays, addMonths, dateDifference, dayOfYear, todayIso } from '@/lib/dateMath';
 import { Field, ResultCard, ResultRow, SaveButton, fmtDate, num } from './financeParts';
 
 interface Props {
   onLogHistory: (expression: string, result: string, note?: string) => void;
   playClick?: (type?: 'num' | 'op' | 'fn' | 'equal' | 'clear') => void;
+  dateFormat?: DateFormat;
 }
 
 const plural = (n: number, w: string) => `${n} ${w}${Math.abs(n) === 1 ? '' : 's'}`;
 
-export function DateCalculator({ onLogHistory, playClick }: Props) {
+export function DateCalculator({ onLogHistory, playClick, dateFormat }: Props) {
   const today = todayIso();
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(addDays(today, 365));
@@ -43,10 +44,10 @@ export function DateCalculator({ onLogHistory, playClick }: Props) {
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Start date" type="date" value={from} onChange={setFrom} />
-        <Field label="End date" type="date" value={to} onChange={setTo} />
+        <Field label="Start date" type="date" value={from} onChange={setFrom} dateFormat={dateFormat} />
+        <Field label="End date" type="date" value={to} onChange={setTo} dateFormat={dateFormat} />
       </div>
-      <label className="flex items-center gap-2 text-[11px] text-muted-foreground cursor-pointer select-none">
+      <label className="flex items-center gap-2 text-[11px] font-semibold text-muted-foreground cursor-pointer select-none">
         <input type="checkbox" checked={inclusive} onChange={(e) => setInclusive(e.target.checked)} className="accent-primary" />
         Count the end day too
       </label>
@@ -59,12 +60,12 @@ export function DateCalculator({ onLogHistory, playClick }: Props) {
             label="Years, months, days"
             value={`${diff.sign < 0 ? '− ' : ''}${plural(diff.years, 'yr')}, ${plural(diff.months, 'mo')}, ${plural(diff.remDays, 'day')}`}
           />
-          {doyFrom && <ResultRow label={`Start: day of year`} value={`Day ${doyFrom.day} of ${doyFrom.total} (${doyFrom.daysLeft} left)`} />}
-          {doyTo && <ResultRow label={`End: day of year`} value={`Day ${doyTo.day} of ${doyTo.total} (${doyTo.daysLeft} left)`} />}
+          {doyFrom && <ResultRow label="Start date: day of year" value={`Day ${doyFrom.day} of ${doyFrom.total} (${doyFrom.daysLeft} left)`} />}
+          {doyTo && <ResultRow label="End date: day of year" value={`Day ${doyTo.day} of ${doyTo.total} (${doyTo.daysLeft} left)`} />}
         </ResultCard>
       )}
 
-      <div className="text-[11px] font-semibold text-foreground pt-1">Add or subtract from the start date</div>
+      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground pt-1">Add or subtract from the start date</div>
       <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
         <Field label="Amount (use − to go back)" value={offset} onChange={setOffset} step="1" />
         <div className="flex gap-1 p-1 rounded-lg border border-border bg-inset">

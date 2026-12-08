@@ -210,13 +210,13 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   return (
     <div className="flex flex-col gap-1.5 sm:gap-2 w-full h-full pb-1">
       {/* SUB-MODULE TABS - Category order: Loan & Mortgage, Compound Growth, Discount & Tax, Retirement, Loan Comparison */}
-      <div className="flex items-center gap-1 overflow-x-auto whitespace-nowrap scrollbar-none py-0.5 shrink-0">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1 shrink-0">
         {[
-          { id: 'mortgage', label: 'Loan & Mortgage', icon: Home },
-          { id: 'compound', label: 'Compound Growth', icon: TrendingUp },
+          { id: 'mortgage', label: 'Mortgage', icon: Home },
+          { id: 'compound', label: 'Compound', icon: TrendingUp },
           { id: 'discount', label: 'Discount & Tax', icon: Tag },
-          { id: 'retirement', label: 'Retirement Nest Egg', icon: Palmtree },
-          { id: 'comparison', label: 'Loan Comparison', icon: Scale },
+          { id: 'retirement', label: 'Retirement', icon: Palmtree },
+          { id: 'comparison', label: 'Compare Loans', icon: Scale },
           { id: 'insurance', label: 'Insurance', icon: ShieldCheck },
           { id: 'dates', label: 'Dates', icon: CalendarDays },
         ].map((tab) => {
@@ -230,7 +230,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 if (playClick) playClick('fn');
                 setActiveModule(tab.id as FinanceSubModule);
               }}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg sm:rounded-xl border transition-all cursor-pointer shrink-0 ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer min-w-0 ${
                 isActive
                   ? isNordic
                     ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-xs'
@@ -241,7 +241,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span>{tab.label}</span>
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
@@ -254,8 +254,8 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
         {/* ========================================================= */}
         {/* SUB-MODULE 1: MORTGAGE & LOAN AMORTIZATION */}
         {/* ========================================================= */}
-        {activeModule === 'insurance' && <InsuranceTools onLogHistory={onLogHistory} playClick={playClick} />}
-        {activeModule === 'dates' && <DateCalculator onLogHistory={onLogHistory} playClick={playClick} />}
+        {activeModule === 'insurance' && <InsuranceTools onLogHistory={onLogHistory} playClick={playClick} dateFormat={settings.dateFormat} />}
+        {activeModule === 'dates' && <DateCalculator onLogHistory={onLogHistory} playClick={playClick} dateFormat={settings.dateFormat} />}
 
         {activeModule === 'mortgage' && (
           <div className="flex flex-col gap-2.5">
@@ -1033,7 +1033,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             </div>
 
             {/* Quick preset discount pills with high contrast */}
-            <div className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-none text-[11px]">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
               <span className={`font-semibold ${isNordic ? 'text-[#1E293B]' : 'text-muted-foreground'}`}>Quick Deals:</span>
               {[10, 15, 20, 25, 30, 40, 50, 70].map((pct) => (
                 <button

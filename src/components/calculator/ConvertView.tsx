@@ -26,6 +26,7 @@ import {
   WifiOff,
   Star,
   X,
+  ChevronDown,
 } from 'lucide-react';
 import {
   CONVERSION_CATEGORIES,
@@ -202,6 +203,26 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
   onConversion,
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('volume');
+  const [catMenuOpen, setCatMenuOpen] = useState(false);
+  const catMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!catMenuOpen) return;
+    const down = (e: MouseEvent) => {
+      if (!catMenuRef.current?.contains(e.target as Node)) setCatMenuOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setCatMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', down);
+    document.addEventListener('keydown', key, true);
+    return () => {
+      document.removeEventListener('mousedown', down);
+      document.removeEventListener('keydown', key, true);
+    };
+  }, [catMenuOpen]);
   const [inputValue, setInputValue] = useState<string>('1');
   const [copied, setCopied] = useState(false);
 
@@ -614,44 +635,22 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
 
   return (
     <div className="flex flex-col gap-2.5 h-full w-full max-w-full overflow-hidden select-none">
-      {/* Category Selection Bar (Scrollable pill badges) */}
-      <div className="w-full shrink-0 overflow-x-auto whitespace-nowrap scrollbar-thin pb-1">
-        <div className="flex items-center gap-1.5 px-0.5">
-          {CONVERSION_CATEGORIES.map((cat) => {
-            const IconComponent = CATEGORY_ICONS[cat.iconName] || Ruler;
-            const isSelected = cat.id === selectedCategoryId;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleSelectCategory(cat.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer shrink-0 border ${
-                  isSelected
-                    ? isNordic
-                      ? 'bg-[#2563EB] text-white border-[#1D4ED8] shadow-xs'
-                      : 'bg-primary text-primary-foreground border-primary shadow-xs'
-                    : isNordic
-                    ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#475569] border-[#CBD5E1]'
-                    : 'bg-card/70 hover:bg-muted text-muted-foreground border-border/60'
-                }`}
-                title={cat.description}
-              >
-                <IconComponent className="w-3.5 h-3.5 shrink-0" />
-                <span>{cat.name}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Quick-Access Favorite Conversion Pairs Bar */}
-      {favorites.length > 0 && (
-        <div className="w-full shrink-0 overflow-x-auto whitespace-nowrap scrollbar-thin pb-0.5">
-          <div className="flex items-center gap-1.5 px-0.5">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-amber-500 shrink-0 pr-1">
-              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-              <span>Favorites:</span>
-            </div>
+      {/* Category picker (all categories in one grid, no side scrolling) + favorite pairs */}
+      <div ref={catMenuRef} className="relative w-full shrink-0 flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setCatMenuOpen((o) => !o)}
+          aria-expanded={catMenuOpen}
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
+            isNordic ? 'bg-[#2563EB] text-white border-[#1D4ED8]' : 'bg-primary text-primary-foreground border-primary'
+          }`}
+          title="Choose a category"
+        >
+          {React.createElement(CATEGORY_ICONS[category.iconName] || Ruler, { className: 'w-3.5 h-3.5 shrink-0' })}
+          <span>{category.name}</span>
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catMenuOpen ? 'rotate-180' : ''}`} />
+        </button>
+        {favorites.length > 0 && <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500 shrink-0 ml-1" aria-label="Favorites" />}
             {favorites.map((fav) => {
               const isFavActive =
                 fav.categoryId === selectedCategoryId &&
@@ -694,9 +693,33 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
                 </div>
               );
             })}
+        {catMenuOpen && (
+          <div className="absolute left-0 right-0 top-full mt-1 z-50 p-1.5 rounded-lg border border-border bg-popover shadow-lg grid grid-cols-[repeat(auto-fill,minmax(7.25rem,1fr))] gap-1">
+            {CONVERSION_CATEGORIES.map((cat) => {
+              const IconComponent = CATEGORY_ICONS[cat.iconName] || Ruler;
+              const isSelected = cat.id === selectedCategoryId;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    handleSelectCategory(cat.id);
+                    setCatMenuOpen(false);
+                  }}
+                  className={`flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-semibold cursor-pointer min-w-0 transition-colors ${
+                    isSelected ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                  }`}
+                  title={cat.description}
+                >
+                  <IconComponent className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{cat.name}</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
-      )}
+        )}
+      </div>
+
 
       {/* Main Conversion Display & Units Card */}
       <div

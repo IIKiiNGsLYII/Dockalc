@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { cancellationRefund, commissionSplit, midTermChange, payPlans } from '@/lib/insuranceMath';
-import { addDays, todayIso } from '@/lib/dateMath';
+import { type DateFormat, addDays, todayIso } from '@/lib/dateMath';
 import { Field, ResultCard, ResultRow, SaveButton, SubTabs, fmtDate, fmtUsd, num } from './financeParts';
 
 type Tool = 'cancel' | 'change' | 'commission' | 'plans';
@@ -9,9 +9,10 @@ type Tool = 'cancel' | 'change' | 'commission' | 'plans';
 interface Props {
   onLogHistory: (expression: string, result: string, note?: string) => void;
   playClick?: (type?: 'num' | 'op' | 'fn' | 'equal' | 'clear') => void;
+  dateFormat?: DateFormat;
 }
 
-export function InsuranceTools({ onLogHistory, playClick }: Props) {
+export function InsuranceTools({ onLogHistory, playClick, dateFormat }: Props) {
   const today = todayIso();
   const [tool, setTool] = useState<Tool>('cancel');
   const [premium, setPremium] = useState('1200');
@@ -37,9 +38,9 @@ export function InsuranceTools({ onLogHistory, playClick }: Props) {
 
   const policyFields = (dateLabel: string) => (
     <>
-      <Field label="Effective date" type="date" value={effective} onChange={setEffective} />
-      <Field label="Expiration date" type="date" value={expiration} onChange={setExpiration} />
-      <Field label={dateLabel} type="date" value={actionDate} onChange={setActionDate} />
+      <Field label="Effective date" type="date" value={effective} onChange={setEffective} dateFormat={dateFormat} />
+      <Field label="Expiration date" type="date" value={expiration} onChange={setExpiration} dateFormat={dateFormat} />
+      <Field label={dateLabel} type="date" value={actionDate} onChange={setActionDate} dateFormat={dateFormat} />
     </>
   );
 

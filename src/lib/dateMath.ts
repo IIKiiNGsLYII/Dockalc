@@ -45,3 +45,28 @@ export const todayIso = () => {
   const t = new Date();
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
+
+export type DateFormat = 'mdy' | 'dmy';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** ISO → "12/31/2026" (mdy) or "31/12/2026" (dmy). */
+export function formatDateInput(iso: string, fmt: DateFormat = 'mdy') {
+  const [y, m, d] = parts(iso);
+  if (!y || !m || !d) return '';
+  return fmt === 'dmy' ? `${pad(d)}/${pad(m)}/${y}` : `${pad(m)}/${pad(d)}/${y}`;
+}
+
+/** Typed text → ISO, or null if it isn't a real date. Accepts / - . or no separators, and 2-digit years (20xx). */
+export function parseDateInput(text: string, fmt: DateFormat = 'mdy'): string | null {
+  const t = text.trim();
+  let bits = t.split(/[/.\-\s]+/).filter(Boolean);
+  if (bits.length === 1 && /^\d{8}$/.test(t)) bits = [t.slice(0, 2), t.slice(2, 4), t.slice(4)];
+  if (bits.length !== 3 || bits.some((b) => !/^\d+$/.test(b))) return null;
+  let [a, b, y] = bits.map(Number);
+  if (bits[2].length <= 2) y += 2000;
+  const [m, d] = fmt === 'dmy' ? [b, a] : [a, b];
+  if (y < 1 || m < 1 || m > 12 || d < 1) return null;
+  if (d > new Date(Date.UTC(y, m, 0)).getUTCDate()) return null;
+  return `${String(y).padStart(4, '0')}-${pad(m)}-${pad(d)}`;
+}

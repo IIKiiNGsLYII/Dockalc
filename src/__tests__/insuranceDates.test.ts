@@ -71,3 +71,21 @@ describe('history export and stats cap', () => {
     expect(capped['0']).toBeUndefined();
   });
 });
+
+import { formatDateInput, parseDateInput } from '@/lib/dateMath';
+
+describe('date input format', () => {
+  it('formats and parses both orders', () => {
+    expect(formatDateInput('2026-03-15')).toBe('03/15/2026');
+    expect(formatDateInput('2026-03-15', 'dmy')).toBe('15/03/2026');
+    expect(parseDateInput('3/15/2026')).toBe('2026-03-15');
+    expect(parseDateInput('15/3/26', 'dmy')).toBe('2026-03-15');
+    expect(parseDateInput('03152026')).toBe('2026-03-15');
+    expect(parseDateInput('2-29-2028')).toBe('2028-02-29');
+  });
+  it('rejects impossible dates', () => {
+    expect(parseDateInput('2/29/2027')).toBeNull();
+    expect(parseDateInput('13/01/2026')).toBeNull();
+    expect(parseDateInput('12/2026')).toBeNull();
+  });
+});

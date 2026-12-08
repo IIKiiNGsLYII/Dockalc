@@ -1,6 +1,8 @@
 import type React from 'react';
 import { useId } from 'react';
 import { PlusCircle } from 'lucide-react';
+import type { DateFormat } from '@/lib/dateMath';
+import { DateField } from './DateField';
 
 // Small building blocks shared by the Insurance and Dates tools in Finance mode.
 
@@ -14,7 +16,7 @@ export const fmtDate = (iso: string) => {
 };
 
 const inputClass =
-  'w-full py-1.5 px-2.5 text-xs font-mono font-semibold rounded-lg border outline-none transition-all bg-inset text-foreground border-border focus:border-primary';
+  'w-full py-1.5 px-2.5 text-xs font-mono font-semibold rounded-lg border outline-none transition-all bg-muted/40 text-foreground border-border/60 focus:border-primary';
 
 export function Field({
   label,
@@ -23,6 +25,7 @@ export function Field({
   type = 'number',
   step,
   hint,
+  dateFormat,
 }: {
   label: string;
   value: string | number;
@@ -30,6 +33,7 @@ export function Field({
   type?: 'number' | 'date';
   step?: string;
   hint?: string;
+  dateFormat?: DateFormat;
 }) {
   const id = useId();
   return (
@@ -37,22 +41,26 @@ export function Field({
       <label htmlFor={id} className="block text-[10px] sm:text-[11px] font-semibold text-muted-foreground mb-1 truncate" title={hint}>
         {label}
       </label>
-      <input id={id} type={type} step={step} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+      {type === 'date' ? (
+        <DateField id={id} label={label} value={String(value)} onChange={onChange} format={dateFormat} className={inputClass} />
+      ) : (
+        <input id={id} type={type} step={step} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+      )}
     </div>
   );
 }
 
 export function ResultRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1 border-b border-border/40 last:border-0">
-      <span className="text-[11px] text-muted-foreground">{label}</span>
-      <span className={`font-mono text-xs ${strong ? 'text-primary font-bold text-sm' : 'text-foreground font-semibold'}`}>{value}</span>
+    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-border/40 last:border-0">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className={`font-mono font-bold text-right ${strong ? 'text-primary text-sm sm:text-base' : 'text-foreground text-xs'}`}>{value}</span>
     </div>
   );
 }
 
 export function ResultCard({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-lg border border-border bg-inset px-3 py-1.5">{children}</div>;
+  return <div className="rounded-lg sm:rounded-xl border border-border/70 bg-card/80 shadow-xs px-2.5 py-1">{children}</div>;
 }
 
 export function SaveButton({ onClick }: { onClick: () => void }) {

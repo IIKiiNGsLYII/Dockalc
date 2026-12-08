@@ -483,6 +483,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border}`}>
                   <div>
+                    <div className={`text-xs font-semibold ${themeClasses.heading}`}>Date Format</div>
+                    <div className={`text-[11px] ${themeClasses.muted}`}>Order of dates in Finance date boxes</div>
+                  </div>
+                  <select
+                    value={settings.dateFormat ?? 'mdy'}
+                    onChange={(e) => onUpdateSettings({ dateFormat: e.target.value as 'mdy' | 'dmy' })}
+                    className={`px-2.5 py-1 rounded-md border text-xs cursor-pointer font-bold ${themeClasses.input}`}
+                  >
+                    <option value="mdy">Month / Day / Year</option>
+                    <option value="dmy">Day / Month / Year</option>
+                  </select>
+                </div>
+
+                <div className={`flex items-center justify-between pt-2 border-t ${themeClasses.border}`}>
+                  <div>
                     <div className={`text-xs font-semibold ${themeClasses.heading}`}>RPN Mode (Reverse Polish)</div>
                     <div className={`text-[11px] ${themeClasses.muted}`}>Enter numbers first, then the operator</div>
                   </div>
