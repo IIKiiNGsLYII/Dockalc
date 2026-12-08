@@ -26,7 +26,6 @@ import {
   WifiOff,
   Star,
   X,
-  ChevronDown,
 } from 'lucide-react';
 import {
   CONVERSION_CATEGORIES,
@@ -42,6 +41,7 @@ import {
 } from '@/utils/exchangeRates';
 import type { CalculatorTheme, CalculatorSettings } from '@/types/calculator';
 import { getCornerRadiusClasses } from '@/lib/cornerRadius';
+import { CategoryPicker } from './CategoryPicker';
 import { toast } from 'sonner';
 
 interface ConvertViewProps {
@@ -203,26 +203,6 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
   onConversion,
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('volume');
-  const [catMenuOpen, setCatMenuOpen] = useState(false);
-  const catMenuRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!catMenuOpen) return;
-    const down = (e: MouseEvent) => {
-      if (!catMenuRef.current?.contains(e.target as Node)) setCatMenuOpen(false);
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        setCatMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', down);
-    document.addEventListener('keydown', key, true);
-    return () => {
-      document.removeEventListener('mousedown', down);
-      document.removeEventListener('keydown', key, true);
-    };
-  }, [catMenuOpen]);
   const [inputValue, setInputValue] = useState<string>('1');
   const [copied, setCopied] = useState(false);
 
@@ -635,22 +615,18 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
 
   return (
     <div className="flex flex-col gap-2.5 h-full w-full max-w-full overflow-hidden select-none">
-      {/* Category picker (all categories in one grid, no side scrolling) + favorite pairs */}
-      <div ref={catMenuRef} className="relative w-full shrink-0 flex flex-wrap items-center gap-1">
-        <button
-          type="button"
-          onClick={() => setCatMenuOpen((o) => !o)}
-          aria-expanded={catMenuOpen}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
-            isNordic ? 'bg-[#2563EB] text-white border-[#1D4ED8]' : 'bg-primary text-primary-foreground border-primary'
-          }`}
-          title="Choose a category"
-        >
-          {React.createElement(CATEGORY_ICONS[category.iconName] || Ruler, { className: 'w-3.5 h-3.5 shrink-0' })}
-          <span>{category.name}</span>
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catMenuOpen ? 'rotate-180' : ''}`} />
-        </button>
-        {favorites.length > 0 && <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500 shrink-0 ml-1" aria-label="Favorites" />}
+      {/* Category picker (all categories in one grid) with the favorite pairs bar under it */}
+      <CategoryPicker
+        items={CONVERSION_CATEGORIES.map((c) => ({ id: c.id, label: c.name, icon: CATEGORY_ICONS[c.iconName] || Ruler, title: c.description }))}
+        activeId={selectedCategoryId}
+        onSelect={handleSelectCategory}
+      >
+        {favorites.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/[0.07] px-1.5 py-1">
+            <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-500 pr-1">
+              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+              Favorites
+            </span>
             {favorites.map((fav) => {
               const isFavActive =
                 fav.categoryId === selectedCategoryId &&
@@ -664,14 +640,12 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
                 <div
                   key={fav.id}
                   onClick={() => handleSelectFavorite(fav)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer shrink-0 select-none ${
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold border transition-all cursor-pointer shrink-0 select-none ${
                     isFavActive
                       ? isNordic
                         ? 'bg-[#EBF3FF] text-[#1D4ED8] border-[#93C5FD] font-bold shadow-xs'
                         : 'bg-amber-500/15 text-amber-500 border-amber-500/40 font-bold shadow-xs'
-                      : isNordic
-                      ? 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]'
-                      : 'bg-muted/30 hover:bg-muted/60 text-muted-foreground hover:text-foreground border-border/50'
+                      : 'bg-card hover:bg-muted text-foreground border-border/70'
                   }`}
                   title={`Switch to ${fav.fromUnitName} → ${fav.toUnitName} (${fav.categoryName})`}
                 >
@@ -693,32 +667,9 @@ export const ConvertView: React.FC<ConvertViewProps> = ({
                 </div>
               );
             })}
-        {catMenuOpen && (
-          <div className="absolute left-0 right-0 top-full mt-1 z-50 p-1.5 rounded-lg border border-border bg-popover shadow-lg grid grid-cols-[repeat(auto-fill,minmax(7.25rem,1fr))] gap-1">
-            {CONVERSION_CATEGORIES.map((cat) => {
-              const IconComponent = CATEGORY_ICONS[cat.iconName] || Ruler;
-              const isSelected = cat.id === selectedCategoryId;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    handleSelectCategory(cat.id);
-                    setCatMenuOpen(false);
-                  }}
-                  className={`flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-semibold cursor-pointer min-w-0 transition-colors ${
-                    isSelected ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
-                  }`}
-                  title={cat.description}
-                >
-                  <IconComponent className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{cat.name}</span>
-                </button>
-              );
-            })}
           </div>
         )}
-      </div>
+      </CategoryPicker>
 
 
       {/* Main Conversion Display & Units Card */}

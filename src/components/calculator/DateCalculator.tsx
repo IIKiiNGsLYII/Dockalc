@@ -49,7 +49,7 @@ export function DateCalculator({ onLogHistory, playClick, dateFormat }: Props) {
       </div>
       <label className="flex items-center gap-2 text-[11px] font-semibold text-muted-foreground cursor-pointer select-none">
         <input type="checkbox" checked={inclusive} onChange={(e) => setInclusive(e.target.checked)} className="accent-primary" />
-        Count the end day too
+        Count end date
       </label>
 
       {diff && (

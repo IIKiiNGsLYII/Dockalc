@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import {
   History as HistoryIcon,
+  AppWindow,
   Cog,
   Pin,
   RotateCcw,
@@ -246,6 +247,37 @@ export const CalculatorPage: React.FC = () => {
     desktop?.setMinSize(Math.ceil(minWidth * zoomFactor), Math.ceil(minHeight * zoomFactor) + TITLE_BAR_HEIGHT);
   }, [desktop, minWidth, minHeight, zoomFactor]);
 
+  // Compact mode: History is hidden and the window shrinks to compact's minimum size.
+  const compactMinW = Math.ceil(minWidth * zoomFactor);
+  const compactMinH = Math.ceil(minHeight * zoomFactor) + TITLE_BAR_HEIGHT;
+  const compactSizeRef = useRef({ w: compactMinW, h: compactMinH });
+  compactSizeRef.current = { w: compactMinW, h: compactMinH };
+  useEffect(() => {
+    if (isCompact) desktop?.setSize?.(compactSizeRef.current.w, compactSizeRef.current.h);
+  }, [desktop, isCompact]);
+
+  // Favorite window size: saved width, height and whether History shows (Settings, toolbar, Alt+W).
+  const favoriteWindow = calc.settings.favoriteWindow;
+  const saveFavoriteWindow = () => {
+    const fav = { width: window.outerWidth, height: window.outerHeight, history: historyOpen && !isCompact };
+    calc.updateSettings({ favoriteWindow: fav });
+    toast.success(`Saved ${fav.width} × ${fav.height}${fav.history ? ' with History' : ''} as your favorite size`);
+  };
+  const applyFavoriteWindow = () => {
+    if (!favoriteWindow) {
+      toast.info('No favorite size yet. Save one in Settings > Window.');
+      return;
+    }
+    const resize = () => desktop?.setSize?.(favoriteWindow.width, favoriteWindow.height);
+    setHistoryOpen(favoriteWindow.history);
+    if (isCompact) {
+      calc.updateSettings({ compactOverlay: false });
+      setTimeout(resize, 150); // after leaving compact restores the old bounds
+    } else {
+      setTimeout(resize, 0); // after History's new minimum width is applied
+    }
+  };
+
   // Dynamic Corner Radius Classes
   const cornerClasses = getCornerRadiusClasses(calc.settings.cornerRadius || 'extra');
 
@@ -366,6 +398,7 @@ export const CalculatorPage: React.FC = () => {
       }
     },
     onToggleMemory: () => calc.updateSettings({ showMemoryBar: !calc.settings.showMemoryBar }),
+    onFavoriteWindow: applyFavoriteWindow,
     onOpenShortcutsModal: () => setShortcutsModalOpen(true),
     onOpenFormulaModal: () => setFormulaModalOpen(true),
     onMemoryStore: () => calc.memoryStore(),
@@ -495,6 +528,18 @@ export const CalculatorPage: React.FC = () => {
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-0.5 shrink-0 ml-auto">
+            {/* Favorite window size (only once one is saved; hidden in compact so the toolbar fits) */}
+            {favoriteWindow && !isCompact && desktop && (
+              <button
+                type="button"
+                onClick={applyFavoriteWindow}
+                className="p-1.5 rounded-lg transition-colors cursor-pointer text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                title={`Favorite size ${favoriteWindow.width} × ${favoriteWindow.height} (Alt+W)`}
+              >
+                <AppWindow className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75]" />
+              </button>
+            )}
+
             {/* Compact mode toggle */}
             <button
               type="button"
@@ -873,6 +918,9 @@ export const CalculatorPage: React.FC = () => {
           setGadgetsModalOpen(true);
         }}
         onOpenMilestones={handleOpenMilestones}
+        favoriteWindow={favoriteWindow}
+        onSaveFavoriteWindow={saveFavoriteWindow}
+        onApplyFavoriteWindow={applyFavoriteWindow}
         currentWindowSize={windowSize}
         onResetWindowSize={resetWindowSize}
         theme={activeTheme}

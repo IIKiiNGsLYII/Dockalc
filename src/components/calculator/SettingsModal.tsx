@@ -19,8 +19,6 @@ import {
   Moon,
   SlidersHorizontal,
   Zap,
-  Smartphone,
-  Vibrate,
   Tablet,
   Columns,
   Maximize2,
@@ -77,6 +75,9 @@ interface SettingsModalProps {
   onOpenGadgets?: () => void;
   onOpenMilestones?: () => void;
   currentWindowSize?: { width: number; height: number } | null;
+  favoriteWindow?: { width: number; height: number; history: boolean };
+  onSaveFavoriteWindow?: () => void;
+  onApplyFavoriteWindow?: () => void;
   onResetWindowSize?: () => void;
   isPhone?: boolean;
   theme?: CalculatorTheme;
@@ -166,6 +167,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenShortcuts,
   onOpenGadgets,
   onOpenMilestones,
+  favoriteWindow,
+  onSaveFavoriteWindow,
+  onApplyFavoriteWindow,
   currentWindowSize,
   onResetWindowSize,
   isPhone,
@@ -661,6 +665,52 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       />
                     </div>
                   </div>
+
+                  {/* Favorite window size (desktop): one click or Alt+W resizes and shows/hides History */}
+                  {isDesktopApp() && onSaveFavoriteWindow && (
+                    <div className={`p-3.5 rounded-xl border space-y-2.5 ${themeClasses.card}`}>
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className={`text-xs font-bold ${themeClasses.heading}`}>Favorite Window Size</div>
+                          <div className={`text-[11px] ${themeClasses.muted}`}>
+                            {favoriteWindow
+                              ? `${favoriteWindow.width} × ${favoriteWindow.height} px, History ${favoriteWindow.history ? 'shown' : 'hidden'}`
+                              : 'Size the window how you like it, then save it'}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={onSaveFavoriteWindow}
+                          className="px-2.5 py-1 rounded-md bg-primary text-primary-foreground font-semibold text-[11px] cursor-pointer hover:bg-primary/90 shrink-0"
+                        >
+                          {favoriteWindow ? 'Save current' : 'Save this size'}
+                        </button>
+                      </div>
+                      {favoriteWindow && (
+                        <div className={`flex items-center justify-between gap-2 pt-2 border-t ${themeClasses.border}`}>
+                          <span className={`text-[11px] ${themeClasses.muted}`}>
+                            Use the toolbar button or <kbd className="font-mono font-bold">Alt+W</kbd>
+                          </span>
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={onApplyFavoriteWindow}
+                              className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold cursor-pointer ${themeClasses.input}`}
+                            >
+                              Apply now
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onUpdateSettings({ favoriteWindow: undefined })}
+                              className="px-2 py-0.5 text-[11px] text-destructive hover:underline cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Dedicated Custom Window Sizing & Boundaries */} {/* Browser only: the desktop app window itself is the calculator window */}
                   {!isDesktopApp() && (
@@ -1691,41 +1741,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Number Font Weight (Applies to all numbers across app) */}
               <div className={`p-3.5 rounded-xl border space-y-2.5 ${themeClasses.card}`}>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <div>
                     <span className={`text-xs font-bold ${themeClasses.heading}`}>Number Font Weight</span>
-                    <p className={`text-[11px] ${themeClasses.muted} mt-0.5`}>
-                      Numbers on keys, display and history
-                    </p>
+                    <p className={`text-[11px] ${themeClasses.muted} mt-0.5`}>Numbers on keys, display and history</p>
                   </div>
-                  <span className={`text-xs font-mono font-bold capitalize px-2 py-0.5 rounded-md border shrink-0 ${themeClasses.accent} ${themeClasses.subCard}`}>
-                    {(settings.numberFontWeight || settings.keypadFontWeight || 'medium')} (
-                    {(settings.numberFontWeight || settings.keypadFontWeight) === 'regular' ? '400' : (settings.numberFontWeight || settings.keypadFontWeight) === 'bold' ? '700' : '500'})
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className={`text-[11px] ${themeClasses.muted} font-normal`}>Regular</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="2"
-                    step="1"
-                    value={
-                      (settings.numberFontWeight || settings.keypadFontWeight) === 'regular' ? 0 : (settings.numberFontWeight || settings.keypadFontWeight) === 'bold' ? 2 : 1
-                    }
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      const weight: KeypadFontWeight = val === 0 ? 'regular' : val === 2 ? 'bold' : 'medium';
-                      onUpdateSettings({ numberFontWeight: weight, keypadFontWeight: weight });
-                    }}
-                    className="flex-1 accent-primary h-1.5 bg-muted rounded-lg cursor-pointer"
-                  />
-                  <span className={`text-[11px] ${themeClasses.muted} font-bold`}>Bold</span>
-                </div>
-                <div className={`flex justify-between text-[10px] ${themeClasses.muted} px-1`}>
-                  <span>Regular (400)</span>
-                  <span>Medium (500)</span>
-                  <span>Bold (700)</span>
+                  <div className={`flex gap-1 p-1 rounded-lg border shrink-0 ${themeClasses.subCard}`}>
+                    {([
+                      ['regular', 'Regular', 400],
+                      ['medium', 'Medium', 500],
+                      ['bold', 'Bold', 700],
+                    ] as const).map(([w, label, px]) => {
+                      const on = (settings.numberFontWeight || settings.keypadFontWeight || 'medium') === w;
+                      return (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => onUpdateSettings({ numberFontWeight: w as KeypadFontWeight, keypadFontWeight: w as KeypadFontWeight })}
+                          style={{ fontWeight: px }}
+                          className={`px-2.5 py-0.5 rounded-md text-xs cursor-pointer transition-colors ${
+                            on ? 'bg-primary text-primary-foreground' : `${themeClasses.muted} hover:text-foreground`
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div className={previewBox}>
                   <span className={previewTag}>Preview</span>
@@ -2211,80 +2253,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 )}
               </div>
 
-              {/* Mobile & Touch Haptic Vibration Feedback */}
-              <div className={`p-3.5 rounded-xl border space-y-3 ${themeClasses.card}`}>
-                <div className="flex items-center justify-between">
-                  <div className={`flex items-center gap-2 text-xs font-bold ${themeClasses.heading}`}>
-                    <Smartphone className={`w-3.5 h-3.5 ${themeClasses.accent}`} />
-                    <span>Mobile & Touch Haptic Feedback</span>
-                  </div>
-                  {typeof window !== 'undefined' && 'navigator' in window && typeof navigator.vibrate === 'function' ? (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-primary/10 text-primary border border-primary/30 flex items-center gap-1">
-                      <Vibrate className="w-2.5 h-2.5" />
-                      Haptics Supported
-                    </span>
-                  ) : (
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono border ${themeClasses.subCard} ${themeClasses.muted}`}>
-                      Mobile & Touch Ready
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className={`text-xs font-semibold ${themeClasses.heading}`}>Haptic Vibration on Tap</div>
-                    <div className={`text-[11px] ${themeClasses.muted}`}>
-                      Vibrate on key press (touch devices only)
-                    </div>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={settings.vibrateEnabled}
-                    onChange={(e) => {
-                      const enabled = e.target.checked;
-                      onUpdateSettings({ vibrateEnabled: enabled });
-                      if (enabled) {
-                        soundFX.vibrate(25);
-                        toast.success('Haptic vibration enabled');
-                      } else {
-                        toast.info('Haptic vibration disabled');
-                      }
-                    }}
-                    className="w-4 h-4 accent-primary rounded cursor-pointer"
-                  />
-                </div>
-
-                {settings.vibrateEnabled && (
-                  <div className={`pt-2 border-t ${themeClasses.border} flex items-center justify-between gap-3`}>
-                    <span className={`text-[11px] ${themeClasses.muted}`}>
-                      Test vibration response on this device:
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundFX.vibrate([15, 30, 20]);
-                        const supported =
-                          typeof window !== 'undefined' &&
-                          'navigator' in window &&
-                          typeof navigator.vibrate === 'function';
-                        if (supported) {
-                          toast.success('Haptic pulse fired', {
-                            description: 'Vibration pattern dispatched to device hardware',
-                          });
-                        } else {
-                          toast.info('Haptic trigger simulated', {
-                            description: 'Hardware vibration requires a mobile browser supporting Navigator.vibrate',
-                          });
-                        }
-                      }}
-                      className={`px-2.5 py-1 text-xs rounded-lg flex items-center gap-1.5 font-medium cursor-pointer transition-colors ${themeClasses.input} hover:border-current/40`}
-                    >
-                      <Zap className={`w-3 h-3 ${themeClasses.accent}`} />
-                      <span>Test Vibration</span>
-                    </button>
-                  </div>
-                )}
-              </div>
             </div>
           )}
 

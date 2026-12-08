@@ -123,6 +123,7 @@ export interface CalculatorSettings {
   defaultMode?: CalcMode;
   tabletRatio?: number; // 50 to 80 (percentage for calculator column on tablets/side-by-side)
   deviceLayout?: DeviceLayoutMode;
+  favoriteWindow?: { width: number; height: number; history: boolean }; // saved window size (Alt+W)
   defaultWindowWidth?: number;
   defaultWindowHeight?: number;
   // Fun Effects & Addons

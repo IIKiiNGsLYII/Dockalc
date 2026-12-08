@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import { InsuranceTools } from './InsuranceTools';
 import { DateCalculator } from './DateCalculator';
+import { CategoryPicker } from './CategoryPicker';
 import { getCornerRadiusClasses } from '@/lib/cornerRadius';
 import { toast } from 'sonner';
 
@@ -209,43 +210,23 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
   return (
     <div className="flex flex-col gap-1.5 sm:gap-2 w-full h-full pb-1">
-      {/* SUB-MODULE TABS - Category order: Loan & Mortgage, Compound Growth, Discount & Tax, Retirement, Loan Comparison */}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1 shrink-0">
-        {[
-          { id: 'mortgage', label: 'Mortgage', icon: Home },
-          { id: 'compound', label: 'Compound', icon: TrendingUp },
+      {/* Tool picker: one button, all tools in a grid (same as Converter's categories) */}
+      <CategoryPicker
+        items={[
+          { id: 'mortgage', label: 'Loan & Mortgage', icon: Home },
+          { id: 'compound', label: 'Compound Growth', icon: TrendingUp },
           { id: 'discount', label: 'Discount & Tax', icon: Tag },
-          { id: 'retirement', label: 'Retirement', icon: Palmtree },
-          { id: 'comparison', label: 'Compare Loans', icon: Scale },
+          { id: 'retirement', label: 'Retirement Nest Egg', icon: Palmtree },
+          { id: 'comparison', label: 'Loan Comparison', icon: Scale },
           { id: 'insurance', label: 'Insurance', icon: ShieldCheck },
           { id: 'dates', label: 'Dates', icon: CalendarDays },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeModule === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                if (playClick) playClick('fn');
-                setActiveModule(tab.id as FinanceSubModule);
-              }}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer min-w-0 ${
-                isActive
-                  ? isNordic
-                    ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-xs'
-                    : 'bg-primary text-primary-foreground border-primary shadow-xs'
-                  : isNordic
-                  ? 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:bg-[#F1F5F9] font-bold'
-                  : 'bg-muted/30 text-muted-foreground border-border/50 hover:bg-muted/60 hover:text-foreground'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+        ]}
+        activeId={activeModule}
+        onSelect={(id) => {
+          if (playClick) playClick('fn');
+          setActiveModule(id as FinanceSubModule);
+        }}
+      />
 
       {/* SUB-MODULE CONTENT CARD */}
       <div

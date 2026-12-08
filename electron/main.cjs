@@ -12,7 +12,6 @@ if (!app.requestSingleInstanceLock()) {
 
     const NORMAL_MIN = { width: 360, height: 500 };
     const COMPACT_MIN = { width: 340, height: 480 };
-    const COMPACT_SIZE = { width: 400, height: 672 };
     const TITLE_BAR_HEIGHT = 32;
 
     const backupPath = () => path.join(app.getPath('userData'), 'dockalc-backup.json');
@@ -187,6 +186,16 @@ if (!app.requestSingleInstanceLock()) {
         }
     });
 
+    // Resize to an exact outer size (compact minimum, or the user's saved favorite size).
+    ipcMain.on('window:set-size', (event, w, h) => {
+        const win = BrowserWindow.fromWebContents(event.sender);
+        if (!win || !Number.isFinite(w) || !Number.isFinite(h)) return;
+        if (win.isMaximized()) win.unmaximize();
+        if (win.isFullScreen()) win.setFullScreen(false);
+        const [minW, minH] = win.getMinimumSize();
+        win.setSize(Math.max(Math.round(w), minW), Math.max(Math.round(h), minH), true);
+    });
+
     ipcMain.on('window:set-compact', (event, on) => {
         const win = BrowserWindow.fromWebContents(event.sender);
         if (!win) return;
@@ -196,9 +205,7 @@ if (!app.requestSingleInstanceLock()) {
             if (win.isFullScreen()) win.setFullScreen(false);
             boundsBeforeCompact = win.getBounds();
             win.setMinimumSize(COMPACT_MIN.width, COMPACT_MIN.height);
-            // Reopen compact mode where you last left it, or at the default size.
-            if (windowState.compact) win.setBounds(windowState.compact, true);
-            else win.setSize(COMPACT_SIZE.width, COMPACT_SIZE.height, true);
+            // The renderer then shrinks the window to compact mode's minimum size (window:set-size).
         } else {
             win.setMinimumSize(NORMAL_MIN.width, NORMAL_MIN.height);
             if (boundsBeforeCompact) {

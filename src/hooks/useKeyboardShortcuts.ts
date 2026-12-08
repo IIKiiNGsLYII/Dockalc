@@ -27,6 +27,7 @@ interface KeyboardShortcutOptions {
   programmableKeys?: ProgrammableKeysConfig;
   onExecuteProgrammableKey?: (keyId: ProgrammableKeyId) => void;
   onTogglePin?: () => void;
+  onFavoriteWindow?: () => void;
   disabled?: boolean;
 }
 
@@ -57,6 +58,7 @@ export function useKeyboardShortcuts(options: KeyboardShortcutOptions) {
     programmableKeys,
     onExecuteProgrammableKey,
     onTogglePin,
+    onFavoriteWindow,
     disabled = false,
   } = options;
 
@@ -134,6 +136,11 @@ export function useKeyboardShortcuts(options: KeyboardShortcutOptions) {
         if (key === '4') {
           e.preventDefault();
           onSetMode('convert');
+          return;
+        }
+        if (key.toLowerCase() === 'w' && onFavoriteWindow) {
+          e.preventDefault();
+          onFavoriteWindow();
           return;
         }
         if (key.toLowerCase() === 'p' && onTogglePin) {
@@ -379,6 +386,7 @@ export function useKeyboardShortcuts(options: KeyboardShortcutOptions) {
     onDecimal,
     onDigit,
     onEquals,
+    onFavoriteWindow,
     onMemoryAdd,
     onMemoryClear,
     onMemoryRecall,
