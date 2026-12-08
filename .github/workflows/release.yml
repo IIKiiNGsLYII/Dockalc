@@ -15,6 +15,8 @@ jobs:
   build:
     strategy:
       fail-fast: false
+      # One at a time, so the Mac job adds to the draft the Windows job made instead of racing it into a second draft.
+      max-parallel: 1
       matrix:
         include:
           - os: windows-latest
