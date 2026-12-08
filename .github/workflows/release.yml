@@ -12,7 +12,19 @@ permissions:
   contents: write
 
 jobs:
+  # Make the draft first. If none exists, electron-builder's parallel uploads can each create one.
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Dockalc ${TAG#v}" --notes ""
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   build:
+    needs: draft
     strategy:
       fail-fast: false
       # One at a time, so the Mac job adds to the draft the Windows job made instead of racing it into a second draft.
