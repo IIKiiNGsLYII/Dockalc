@@ -11,20 +11,47 @@ interface Props {
 
 const plural = (n: number, w: string) => `${n} ${w}${Math.abs(n) === 1 ? '' : 's'}`;
 
+type Unit = 'days' | 'weeks' | 'months' | 'years';
+const UNITS: Unit[] = ['days', 'weeks', 'months', 'years'];
+// Common policy terms and notice periods
+const QUICK: { n: number; unit: Unit; label: string }[] = [
+  { n: 10, unit: 'days', label: '10 days' },
+  { n: 30, unit: 'days', label: '30 days' },
+  { n: 60, unit: 'days', label: '60 days' },
+  { n: 90, unit: 'days', label: '90 days' },
+  { n: 6, unit: 'months', label: '6 months' },
+  { n: 1, unit: 'years', label: '1 year' },
+];
+
+function shiftDate(iso: string, n: number, unit: Unit) {
+  if (unit === 'days') return addDays(iso, n);
+  if (unit === 'weeks') return addDays(iso, n * 7);
+  return addMonths(iso, unit === 'years' ? n * 12 : n);
+}
+
+const seg = (on: boolean) =>
+  `px-2.5 py-1 rounded-md text-[11px] font-semibold capitalize cursor-pointer transition-colors ${
+    on ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+  }`;
+
 export function DateCalculator({ onLogHistory, playClick, dateFormat }: Props) {
   const today = todayIso();
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(addDays(today, 365));
   const [inclusive, setInclusive] = useState(false);
+  const [base, setBase] = useState(today);
+  const [dir, setDir] = useState<1 | -1>(1);
   const [offset, setOffset] = useState('30');
-  const [unit, setUnit] = useState<'days' | 'months'>('days');
+  const [unit, setUnit] = useState<Unit>('days');
 
   const valid = (iso: string) => /^\d{4}-\d{2}-\d{2}$/.test(iso);
   const ok = valid(from) && valid(to);
   const diff = ok ? dateDifference(from, to, inclusive) : null;
   const doyFrom = valid(from) ? dayOfYear(from) : null;
   const doyTo = valid(to) ? dayOfYear(to) : null;
-  const shifted = valid(from) ? (unit === 'days' ? addDays(from, Math.trunc(num(offset))) : addMonths(from, Math.trunc(num(offset)))) : '';
+  const amount = Math.abs(Math.trunc(num(offset)));
+  const shifted = valid(base) ? shiftDate(base, dir * amount, unit) : '';
+  const shiftLabel = `${fmtDate(base)} ${dir < 0 ? '−' : '+'} ${plural(amount, unit.slice(0, -1))}`;
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -65,30 +92,75 @@ export function DateCalculator({ onLogHistory, playClick, dateFormat }: Props) {
         </ResultCard>
       )}
 
-      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground pt-1">Add or subtract from the start date</div>
-      <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
-        <Field label="Amount (use − to go back)" value={offset} onChange={setOffset} step="1" />
-        <div className="flex gap-1 p-1 rounded-lg border border-border bg-inset">
-          {(['days', 'months'] as const).map((u) => (
+      {/* Add or subtract: pick a date, + or −, an amount and a unit */}
+      <div className="rounded-lg sm:rounded-xl border border-border/70 bg-card/80 shadow-xs p-2.5 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Add or subtract time</span>
+          {shifted && (
             <button
-              key={u}
               type="button"
-              onClick={() => setUnit(u)}
-              className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold capitalize cursor-pointer ${
-                unit === u ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              onClick={() => {
+                playClick?.('equal');
+                onLogHistory(shiftLabel, fmtDate(shifted), 'Date add/subtract');
+              }}
+              className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+            >
+              Save to History
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 items-end">
+          <Field label="From" type="date" value={base} onChange={setBase} dateFormat={dateFormat} />
+          <div className="flex gap-1 p-1 rounded-lg border border-border bg-inset">
+            <button type="button" onClick={() => setDir(1)} className={seg(dir === 1)}>
+              + Add
+            </button>
+            <button type="button" onClick={() => setDir(-1)} className={seg(dir === -1)}>
+              − Subtract
+            </button>
+          </div>
+        </div>
+        <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-2 items-end">
+          <Field label="Amount" value={offset} onChange={setOffset} step="1" />
+          <div className="flex gap-1 p-1 rounded-lg border border-border bg-inset min-w-0">
+            {UNITS.map((u) => (
+              <button key={u} type="button" onClick={() => setUnit(u)} className={`${seg(unit === u)} flex-1 px-1`}>
+                {u}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          {QUICK.map((q) => (
+            <button
+              key={q.label}
+              type="button"
+              onClick={() => {
+                setOffset(String(q.n));
+                setUnit(q.unit);
+              }}
+              className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold cursor-pointer transition-colors ${
+                amount === q.n && unit === q.unit
+                  ? 'border-primary/60 bg-primary/10 text-primary'
+                  : 'border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
             >
-              {u}
+              {q.label}
             </button>
           ))}
         </div>
+        {shifted && (
+          <div className="flex items-end justify-between gap-3 pt-2 border-t border-border/40">
+            <div className="min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">{shiftLabel}</div>
+              <div className="text-[11px] text-muted-foreground font-mono">
+                Day {dayOfYear(shifted).day} of {dayOfYear(shifted).total}
+              </div>
+            </div>
+            <div className="font-mono font-bold text-primary text-base sm:text-lg text-right">{fmtDate(shifted)}</div>
+          </div>
+        )}
       </div>
-      {shifted && (
-        <ResultCard>
-          <ResultRow label={`${fmtDate(from)} ${num(offset) < 0 ? '−' : '+'} ${plural(Math.abs(Math.trunc(num(offset))), unit.slice(0, -1))}`} value={fmtDate(shifted)} strong />
-          <ResultRow label="Day of year" value={`Day ${dayOfYear(shifted).day}`} />
-        </ResultCard>
-      )}
     </div>
   );
 }
