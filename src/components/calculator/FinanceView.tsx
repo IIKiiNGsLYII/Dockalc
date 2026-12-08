@@ -43,7 +43,11 @@ import {
   ShieldCheck,
   RefreshCw,
   ArrowRight,
+  CalendarDays,
 } from 'lucide-react';
+import { InsuranceTools } from './InsuranceTools';
+import { DateCalculator } from './DateCalculator';
+import { CategoryPicker } from './CategoryPicker';
 import { getCornerRadiusClasses } from '@/lib/cornerRadius';
 import { toast } from 'sonner';
 
@@ -196,8 +200,6 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
   const cardBgClass = isNordic
     ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#0F172A]'
-    : theme.id === 'dockalc-dark'
-    ? 'bg-[#18181B] border-[#27272A] text-foreground'
     : 'bg-card border-border/80 text-foreground';
 
   const inputClass = `w-full py-1.5 px-2.5 text-xs font-mono font-semibold rounded-lg border outline-none transition-all ${
@@ -208,41 +210,23 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
   return (
     <div className="flex flex-col gap-1.5 sm:gap-2 w-full h-full pb-1">
-      {/* SUB-MODULE TABS - Category order: Loan & Mortgage, Compound Growth, Discount & Tax, Retirement, Loan Comparison */}
-      <div className="flex items-center gap-1 overflow-x-auto whitespace-nowrap scrollbar-none py-0.5 shrink-0">
-        {[
+      {/* Tool picker: one button, all tools in a grid (same as Converter's categories) */}
+      <CategoryPicker
+        items={[
           { id: 'mortgage', label: 'Loan & Mortgage', icon: Home },
           { id: 'compound', label: 'Compound Growth', icon: TrendingUp },
           { id: 'discount', label: 'Discount & Tax', icon: Tag },
           { id: 'retirement', label: 'Retirement Nest Egg', icon: Palmtree },
           { id: 'comparison', label: 'Loan Comparison', icon: Scale },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeModule === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                if (playClick) playClick('fn');
-                setActiveModule(tab.id as FinanceSubModule);
-              }}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg sm:rounded-xl border transition-all cursor-pointer shrink-0 ${
-                isActive
-                  ? isNordic
-                    ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-xs'
-                    : 'bg-primary text-primary-foreground border-primary shadow-xs'
-                  : isNordic
-                  ? 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:bg-[#F1F5F9] font-bold'
-                  : 'bg-muted/30 text-muted-foreground border-border/50 hover:bg-muted/60 hover:text-foreground'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+          { id: 'insurance', label: 'Insurance', icon: ShieldCheck },
+          { id: 'dates', label: 'Dates', icon: CalendarDays },
+        ]}
+        activeId={activeModule}
+        onSelect={(id) => {
+          if (playClick) playClick('fn');
+          setActiveModule(id as FinanceSubModule);
+        }}
+      />
 
       {/* SUB-MODULE CONTENT CARD */}
       <div
@@ -251,6 +235,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
         {/* ========================================================= */}
         {/* SUB-MODULE 1: MORTGAGE & LOAN AMORTIZATION */}
         {/* ========================================================= */}
+        {activeModule === 'insurance' && <InsuranceTools onLogHistory={onLogHistory} playClick={playClick} dateFormat={settings.dateFormat} />}
+        {activeModule === 'dates' && <DateCalculator onLogHistory={onLogHistory} playClick={playClick} dateFormat={settings.dateFormat} />}
+
         {activeModule === 'mortgage' && (
           <div className="flex flex-col gap-2.5">
             {/* Header & Commit Action */}
@@ -1027,7 +1014,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             </div>
 
             {/* Quick preset discount pills with high contrast */}
-            <div className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-none text-[11px]">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
               <span className={`font-semibold ${isNordic ? 'text-[#1E293B]' : 'text-muted-foreground'}`}>Quick Deals:</span>
               {[10, 15, 20, 25, 30, 40, 50, 70].map((pct) => (
                 <button
@@ -1121,12 +1108,12 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   : 'border-border/60 bg-muted/20 shadow-xs'
               }`}>
                 <span className={`text-[10px] font-bold uppercase tracking-wider ${
-                  isNordic ? 'text-[#0369A1]' : 'text-cyan-400'
+                  isNordic ? 'text-[#0369A1]' : 'text-primary'
                 }`}>
                   Converted FX
                 </span>
                 <span className={`text-sm sm:text-base font-mono font-bold mt-0.5 truncate ${
-                  isNordic ? 'text-[#0284C7]' : 'text-cyan-400'
+                  isNordic ? 'text-[#0284C7]' : 'text-primary'
                 }`}>
                   {discountResult.convertedNetPrice
                     ? `${discountResult.targetCurrency} ${discountResult.convertedNetPrice.toFixed(2)}`
@@ -1150,7 +1137,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             {/* Header & Commit Action */}
             <div className="flex items-center justify-between pb-1.5 border-b border-border/40">
               <div className="flex items-center gap-1.5">
-                <Palmtree className="w-4 h-4 text-cyan-500 shrink-0" />
+                <Palmtree className="w-4 h-4 text-primary shrink-0" />
                 <span className="font-bold text-xs sm:text-sm">Retirement Nest Egg (4% Rule)</span>
               </div>
               <button
@@ -1162,7 +1149,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   onLogHistory(expr, res, 'Retirement Plan');
                   handleCopy(`${expr} = ${res}`, 'retirement-log');
                 }}
-                className="flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-md border border-cyan-500/40 bg-cyan-500/10 text-cyan-500 hover:bg-cyan-500/20 transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-md border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
                 title="Commit calculation to History"
               >
                 {copiedKey === 'retirement-log' ? (
@@ -1330,15 +1317,15 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             {/* Metric Output Cards - High-contrast light theme & responsive split */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div className={`p-2.5 rounded-lg sm:rounded-xl border flex flex-col justify-between ${
-                isNordic ? 'bg-[#ECFEFF] border-[#A5F3FC] shadow-2xs' : 'border-cyan-500/40 bg-cyan-500/10 shadow-xs'
+                isNordic ? 'bg-[#ECFEFF] border-[#A5F3FC] shadow-2xs' : 'border-primary/40 bg-primary/10 shadow-xs'
               }`}>
                 <span className={`text-[10px] font-bold uppercase tracking-wider ${
-                  isNordic ? 'text-[#0E7490]' : 'text-cyan-500'
+                  isNordic ? 'text-[#0E7490]' : 'text-primary'
                 }`}>
                   Projected Nest Egg
                 </span>
                 <span className={`text-base sm:text-lg font-mono font-extrabold mt-0.5 truncate ${
-                  isNordic ? 'text-[#155E75]' : 'text-cyan-500'
+                  isNordic ? 'text-[#155E75]' : 'text-primary'
                 }`}>
                   {fmtCurrency(retirementResult.nestEggAtRetirement)}
                 </span>
@@ -1591,9 +1578,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               </div>
 
               {/* Option B Box */}
-              <div className="p-2.5 rounded-xl border border-cyan-500/30 bg-cyan-500/5 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-cyan-500/20">
-                  <span className="font-bold text-xs text-cyan-500">Loan Option B</span>
+              <div className="p-2.5 rounded-xl border border-primary/30 bg-primary/5 space-y-2">
+                <div className="flex items-center justify-between pb-1 border-b border-primary/20">
+                  <span className="font-bold text-xs text-primary">Loan Option B</span>
                   <span className="text-[10px] font-mono text-muted-foreground">Alternative Terms</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -1653,7 +1640,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                             }
                             className={`px-1 text-[9px] font-bold rounded border ${
                               comparisonInputs.loanB.termYears === yr
-                                ? 'bg-cyan-500 text-white border-cyan-500'
+                                ? 'bg-primary text-white border-primary'
                                 : 'bg-muted text-muted-foreground border-border'
                             }`}
                           >
@@ -1699,9 +1686,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 </div>
 
                 {/* Option B Summary Pills */}
-                <div className="pt-1 border-t border-cyan-500/20 flex items-center justify-between text-xs">
+                <div className="pt-1 border-t border-primary/20 flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Monthly:</span>
-                  <span className="font-mono font-bold text-cyan-500">{fmtCurrency(comparisonResult.loanB.monthlyPayment)}/mo</span>
+                  <span className="font-mono font-bold text-primary">{fmtCurrency(comparisonResult.loanB.monthlyPayment)}/mo</span>
                 </div>
               </div>
             </div>
@@ -1714,7 +1701,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                     <tr className="border-b border-border/60 text-muted-foreground text-[10px] uppercase">
                       <th className="py-1 px-1.5 text-left whitespace-nowrap">Comparison Metric</th>
                       <th className="py-1 px-1.5 text-right whitespace-nowrap text-primary">Option A</th>
-                      <th className="py-1 px-1.5 text-right whitespace-nowrap text-cyan-500">Option B</th>
+                      <th className="py-1 px-1.5 text-right whitespace-nowrap text-primary">Option B</th>
                       <th className="py-1 px-1.5 text-right whitespace-nowrap">Difference (A - B)</th>
                     </tr>
                   </thead>
@@ -1722,7 +1709,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                     <tr className="border-b border-border/20 hover:bg-muted/30">
                       <td className="py-1 px-1.5 text-left font-semibold text-foreground">Monthly Payment</td>
                       <td className="py-1 px-1.5 text-right text-primary font-bold">{fmtCurrency(comparisonResult.loanA.monthlyPayment)}</td>
-                      <td className="py-1 px-1.5 text-right text-cyan-500 font-bold">{fmtCurrency(comparisonResult.loanB.monthlyPayment)}</td>
+                      <td className="py-1 px-1.5 text-right text-primary font-bold">{fmtCurrency(comparisonResult.loanB.monthlyPayment)}</td>
                       <td className={`py-1 px-1.5 text-right font-bold ${comparisonResult.monthlyPaymentDiff > 0 ? 'text-amber-500' : 'text-emerald-500'}`}>
                         {comparisonResult.monthlyPaymentDiff > 0 ? '+' : ''}{fmtCurrency(comparisonResult.monthlyPaymentDiff)}/mo
                       </td>

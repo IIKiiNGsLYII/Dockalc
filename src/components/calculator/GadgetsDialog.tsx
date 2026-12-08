@@ -11,7 +11,8 @@ import {
   Coins,
   Sparkles,
   Trophy,
-  RotateCcw,
+  Lightbulb,
+  SkipForward,
   CheckCircle2,
   HelpCircle,
   Play,
@@ -25,9 +26,11 @@ import { ACHIEVEMENTS_LIST, type AchievementItem, getMilestoneProgress } from '@
 import { AchievementBadge } from './AchievementBadge';
 import { fireCelebratoryParticles } from '@/lib/confetti';
 import { MentalMathSprint } from './MentalMathSprint';
+import { hint24, randomSolvableHand } from '@/lib/target24';
 import { THEMES } from '@/lib/themes';
 import { getUserStats } from '@/lib/userStats';
 import type { CalculatorSettings, CalculatorTheme } from '@/types/calculator';
+import { evalArithmetic } from '@/lib/safeMath';
 
 interface GadgetsDialogProps {
   open: boolean;
@@ -54,196 +57,22 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
 }) => {
   const currentUnlocked = settings?.unlockedAchievements || unlockedAchievements;
   const activeTheme = theme || THEMES.find((t) => t.id === settings?.theme) || THEMES[0];
-  const themeId = activeTheme.id;
-  const isCustom = themeId === 'custom';
-  const isNordic = themeId === 'nordic-light';
-  const isSolar = themeId === 'solar-amber';
-  const isCyber = themeId === 'cyber-emerald';
-  const isRetroMac = themeId === 'retro-mac';
-  const isTerracotta = themeId === 'warm-terracotta';
 
+  // Colors come from the active theme's shared tokens (see index.css), so every theme matches.
   const themeClasses = {
-    dialog: isCustom
-      ? 'bg-[var(--theme-bg,#121316)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-2xl'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-2xl'
-      : isSolar
-      ? 'bg-[#16120C] text-[#FEF3C7] border-[#423321] shadow-2xl'
-      : isCyber
-      ? 'bg-[#0A1412] text-[#E6FFFA] border-[#1A3832] shadow-2xl'
-      : isRetroMac
-      ? 'bg-[#D8D8D8] text-[#111111] border-[#999999] shadow-2xl'
-      : isTerracotta
-      ? 'bg-[#1A1412] text-[#FED7AA] border-[#453631] shadow-2xl'
-      : 'bg-[#18181B] text-[#F4F4F5] border-[#333338] shadow-2xl',
-
-    header: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)]/95 border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'bg-[#F8FAFC]/95 border-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#1D170E]/95 border-[#423321]'
-      : isCyber
-      ? 'bg-[#112320]/95 border-[#1A3832]'
-      : isRetroMac
-      ? 'bg-[#E5E5E5]/95 border-[#999999]'
-      : isTerracotta
-      ? 'bg-[#251D1A]/95 border-[#453631]'
-      : 'bg-[#222226]/95 border-[#333338]',
-
-    tabBar: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'bg-[#F1F5F9] border-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#241C12] border-[#423321]'
-      : isCyber
-      ? 'bg-[#0E1C19] border-[#1A3832]'
-      : isRetroMac
-      ? 'bg-[#C8C8C8] border-[#999999]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631]'
-      : 'bg-[#19191C] border-[#2E2E34]',
-
-    tabActive: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-xs font-bold'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-xs font-bold'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#FEF3C7] border-[#523F27] shadow-xs font-bold'
-      : isCyber
-      ? 'bg-[#142B27] text-[#E6FFFA] border-[#204941] shadow-xs font-bold'
-      : isRetroMac
-      ? 'bg-[#F0F0F0] text-[#111111] border-[#888888] shadow-xs font-bold'
-      : isTerracotta
-      ? 'bg-[#352520] text-[#FED7AA] border-[#EA580C] shadow-xs font-bold'
-      : 'bg-[#27272A] text-[#F4F4F5] border-[#3F3F46] shadow-xs font-bold',
-
-    tabInactive: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)] hover:text-[var(--theme-display-text,#f4f4f5)] hover:bg-[var(--theme-key-fn,#1a1d22)]'
-      : isNordic
-      ? 'text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
-      : isSolar
-      ? 'text-[#D97706]/75 hover:text-[#FEF3C7] hover:bg-[#2C2216]'
-      : isCyber
-      ? 'text-[#10B981]/70 hover:text-[#E6FFFA] hover:bg-[#142B27]'
-      : isRetroMac
-      ? 'text-[#555555] hover:text-[#111111] hover:bg-[#DDDDDD]'
-      : isTerracotta
-      ? 'text-[#A88277] hover:text-[#FED7AA] hover:bg-[#251D1A]'
-      : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#27272A]',
-
-    card: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#1D170E] border-[#423321] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#112320] border-[#1A3832] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#E5E5E5] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#251D1A] border-[#453631] text-[#FED7AA]'
-      : 'bg-[#222226] border-[#333338] text-[#F4F4F5]',
-
-    subCard: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#100C07] border-[#423321] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#08100E] border-[#1A3832] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#DCDCDC] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631] text-[#FED7AA]'
-      : 'bg-[#19191C] border-[#2E2E34] text-[#F4F4F5]',
-
-    heading: isCustom
-      ? 'text-[var(--theme-display-text,#f4f4f5)] font-bold'
-      : isNordic
-      ? 'text-[#0F172A] font-bold'
-      : isSolar
-      ? 'text-[#FEF3C7] font-bold'
-      : isCyber
-      ? 'text-[#E6FFFA] font-bold'
-      : isRetroMac
-      ? 'text-[#111111] font-bold'
-      : isTerracotta
-      ? 'text-[#FED7AA] font-bold'
-      : 'text-[#F4F4F5] font-bold',
-
-    muted: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)]'
-      : isNordic
-      ? 'text-[#334155] font-medium'
-      : isSolar
-      ? 'text-[#D97706]/80'
-      : isCyber
-      ? 'text-[#10B981]/70'
-      : isRetroMac
-      ? 'text-[#444444]'
-      : isTerracotta
-      ? 'text-[#A88277]'
-      : 'text-muted-foreground',
-
-    accent: isCustom
-      ? 'text-[var(--theme-accent,#3b82f6)]'
-      : isNordic
-      ? 'text-[#1D4ED8]'
-      : isSolar
-      ? 'text-[#F59E0B]'
-      : isCyber
-      ? 'text-[#10B981]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#EA580C]'
-      : 'text-[#3B82F6]',
-
-    buttonPrimary: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] hover:bg-[var(--theme-accent-hover,#60a5fa)] text-[var(--theme-accent-text,#ffffff)]'
-      : isNordic
-      ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-xs'
-      : isSolar
-      ? 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C] font-bold shadow-xs'
-      : isCyber
-      ? 'bg-[#10B981] hover:bg-[#059669] text-[#0A1412] font-bold shadow-xs'
-      : isRetroMac
-      ? 'bg-[#222222] hover:bg-[#444444] text-white font-bold shadow-xs'
-      : isTerracotta
-      ? 'bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold shadow-xs'
-      : 'bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-xs',
-
-    chipActive: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] text-[var(--theme-accent-text,#ffffff)] font-bold shadow-xs'
-      : isNordic
-      ? 'bg-[#1D4ED8] text-white font-bold shadow-xs'
-      : isSolar
-      ? 'bg-[#F59E0B] text-[#16120C] font-bold shadow-xs'
-      : isCyber
-      ? 'bg-[#10B981] text-[#0A1412] font-bold shadow-xs'
-      : isRetroMac
-      ? 'bg-[#222222] text-white font-bold shadow-xs'
-      : isTerracotta
-      ? 'bg-[#EA580C] text-white font-bold shadow-xs'
-      : 'bg-[#3B82F6] text-white font-bold shadow-xs',
-
-    chipInactive: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-dim,#a1a1aa)] hover:text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#475569]'
-      : isSolar
-      ? 'bg-[#2C2216] hover:bg-[#3D3020] text-[#D97706]'
-      : isCyber
-      ? 'bg-[#142B27] hover:bg-[#1C3B35] text-[#10B981]'
-      : isRetroMac
-      ? 'bg-[#CCCCCC] hover:bg-[#BBBBBB] text-[#333333]'
-      : isTerracotta
-      ? 'bg-[#30211D] hover:bg-[#453631] text-[#FED7AA]/80'
-      : 'bg-[#27272A] hover:bg-[#3F3F46] text-[#A1A1AA]',
+    dialog: 'bg-popover text-popover-foreground border-border shadow-2xl',
+    header: 'bg-card/95 border-border',
+    tabBar: 'bg-inset border-border',
+    tabActive: 'bg-secondary text-foreground border-border shadow-xs font-bold',
+    tabInactive: 'text-muted-foreground hover:text-foreground hover:bg-secondary',
+    card: 'bg-card border-border text-card-foreground',
+    subCard: 'bg-inset border-border text-foreground',
+    heading: 'text-foreground font-bold',
+    muted: 'text-muted-foreground',
+    accent: 'text-primary',
+    buttonPrimary: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs',
+    chipActive: 'bg-primary text-primary-foreground font-bold shadow-xs',
+    chipInactive: 'bg-secondary hover:bg-accent text-muted-foreground',
   };
   const triggerUnlock = (id: string) => {
     if (onUnlockAchievement) {
@@ -371,29 +200,18 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
   // TARGET 24 PUZZLE STATE
   // ==========================================
   const target24StartTimeRef = useRef<number>(Date.now());
-  // Pre-vetted solvable 4-card hands for 24 game
-  const SOLVABLE_HANDS = [
-    [1, 3, 4, 6], // 6 / (1 - 3/4) = 24
-    [3, 3, 8, 8], // 8 / (3 - 8/3) = 24
-    [4, 4, 6, 8], // (8 - 6) * 4 * ? -> (8 - 4) * 6
-    [2, 3, 4, 5], // (5 + 3 - 2) * 4 = 24
-    [1, 5, 5, 5], // (5 - 1/5) * 5 = 24
-    [2, 7, 8, 9], // (9 - 7 + 8) * 2 = 24
-    [3, 5, 7, 9], // (7 - 5) * (9 + 3) = 24
-    [2, 4, 6, 8], // 8 + 6 + 4 + 2 = 20, (8*6)/(4-2) = 24
-    [3, 4, 4, 8], // (8 - 4 + 4) * 3 = 24
-    [1, 2, 7, 7], // (7 * 7 - 1) / 2 = 24
-  ];
 
-  const [puzzleCards, setPuzzleCards] = useState<number[]>([1, 3, 4, 6]);
+  const [puzzleCards, setPuzzleCards] = useState<number[]>(randomSolvableHand);
   const [usedCards, setUsedCards] = useState<boolean[]>([false, false, false, false]);
   const [exprInput, setExprInput] = useState<string>('');
   const [feedback, setFeedback] = useState<string>('');
   const [solvedCount, setSolvedCount] = useState<number>(0);
+  const [hint, setHint] = useState<string | null>(null);
+  const [badgeSort, setBadgeSort] = useState<'default' | 'closest'>('default');
 
   const startNew24Hand = () => {
-    const randomHand = SOLVABLE_HANDS[Math.floor(Math.random() * SOLVABLE_HANDS.length)];
-    setPuzzleCards(randomHand);
+    setPuzzleCards(randomSolvableHand());
+    setHint(null);
     setUsedCards([false, false, false, false]);
     setExprInput('');
     setFeedback('');
@@ -429,15 +247,14 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
       }
       // Clean expression to safe math
       const safeExpr = exprInput.replace(/×/g, '*').replace(/÷/g, '/');
-      // eslint-disable-next-line no-eval
-      const result = Function(`"use strict"; return (${safeExpr})`)();
+      const result = evalArithmetic(safeExpr);
 
       if (Math.abs(result - 24) < 0.0001) {
         soundFX.playVictoryChime(0.4);
         fireCelebratoryParticles('fireworks');
         setFeedback('🎉 Brilliant! You reached 24!');
         const elapsed = (Date.now() - target24StartTimeRef.current) / 1000;
-        if (elapsed <= 10) {
+        if (elapsed <= 10 && !hint) {
           triggerUnlock('speedrunner');
         }
         setSolvedCount((c) => {
@@ -467,11 +284,11 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
           <div className="flex items-center gap-2">
             <Trophy className={`w-5 h-5 shrink-0 ${themeClasses.accent}`} />
             <DialogTitle className={`text-base sm:text-lg font-bold truncate leading-normal ${themeClasses.heading}`}>
-              Dockcalc Fun Gadgets & Milestones
+              Dockalc Fun Gadgets & Milestones
             </DialogTitle>
           </div>
           <DialogDescription className={`text-xs leading-normal pr-4 ${themeClasses.muted}`}>
-            Dice rollers, coin tosses, mental math micro-games, and your calculation milestone badges.
+            Dice, coin flip, quick math games and your badges.
           </DialogDescription>
         </DialogHeader>
 
@@ -605,14 +422,24 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
               <div className={`text-xs ${themeClasses.muted}`}>
                 Combine all 4 numbers with <code className={`font-mono font-bold ${themeClasses.accent}`}>+ - × ÷ ()</code> to equal <span className={`font-bold ${themeClasses.heading}`}>24</span>!
               </div>
-              <button
-                type="button"
-                onClick={startNew24Hand}
-                className={`flex items-center gap-1 text-[11px] font-semibold hover:underline cursor-pointer ${themeClasses.accent}`}
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>New Hand</span>
-              </button>
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setHint(hint24(puzzleCards) ?? 'No hint for this hand')}
+                  className={`flex items-center gap-1 text-[11px] font-semibold hover:underline cursor-pointer ${themeClasses.accent}`}
+                >
+                  <Lightbulb className="w-3 h-3" />
+                  <span>Hint</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={startNew24Hand}
+                  className={`flex items-center gap-1 text-[11px] font-semibold hover:underline cursor-pointer ${themeClasses.accent}`}
+                >
+                  <SkipForward className="w-3 h-3" />
+                  <span>Skip</span>
+                </button>
+              </div>
             </div>
 
             {/* 4 Cards */}
@@ -669,6 +496,12 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
               </button>
             </div>
 
+            {hint && (
+              <div className="text-xs font-semibold p-2 rounded-lg border text-center bg-primary/10 border-primary/30 text-primary">
+                Hint: start with {hint}
+              </div>
+            )}
+
             {feedback && (
               <div
                 className={`text-xs font-semibold p-2 rounded-lg border text-center ${
@@ -693,7 +526,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
             <MentalMathSprint
               onUnlockMilestone={triggerUnlock}
               onPlaySound={(type) => {
-                if (settings?.soundEnabled ?? true) {
+                if (settings?.soundEnabled ?? false) {
                   soundFX.playKeyClick(settings?.soundVolume ?? 0.2, type, 'piano');
                 }
               }}
@@ -717,7 +550,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
                   </span>
                 </div>
                 <div className={`text-[10px] mt-0.5 ${themeClasses.muted}`}>
-                  Unlock more badges through regular calculations, math wonders, and gadgets
+                  Earn badges by calculating, finding fun numbers and playing games
                 </div>
               </div>
               <div className="text-right">
@@ -731,7 +564,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
               {[
                 { id: 'all', label: 'All' },
-                { id: 'calc', label: 'Volume' },
+                { id: 'calc', label: 'Calculations' },
                 { id: 'wonder', label: 'Wonders' },
                 { id: 'mode', label: 'Modes' },
                 { id: 'game', label: 'Gadgets' },
@@ -750,6 +583,16 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
                   {c.label}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setBadgeSort((v) => (v === 'closest' ? 'default' : 'closest'))}
+                className={`ml-auto px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all whitespace-nowrap ${
+                  badgeSort === 'closest' ? themeClasses.chipActive : themeClasses.chipInactive
+                }`}
+                title="Show the badges you're closest to unlocking first"
+              >
+                Closest to unlock
+              </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[55vh] overflow-y-auto pr-1 w-full">
@@ -761,7 +604,16 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
                     (badgeCategoryFilter === 'easter'
                       ? ach.category === 'easter' || Boolean(ach.isSecret)
                       : ach.category === badgeCategoryFilter)
-                ).map((ach) => {
+                )
+                  .map((ach, order) => {
+                    // 0..1 progress for locked badges; unlocked sort last, no-progress just before them.
+                    const p = getMilestoneProgress(ach.id, userStats);
+                    const done = currentUnlocked.includes(ach.id);
+                    const pct = done ? -2 : p && p.target > 0 ? Math.min(p.current / p.target, 0.999) : -1;
+                    return { ach, order, pct };
+                  })
+                  .sort((a, b) => (badgeSort === 'closest' ? b.pct - a.pct || a.order - b.order : a.order - b.order))
+                  .map(({ ach }) => {
                 const unlocked = currentUnlocked.includes(ach.id);
                 const unlockTimestamp = settings?.achievementUnlockedAt?.[ach.id];
                 const unlockDateStr = unlockTimestamp

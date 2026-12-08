@@ -1,3 +1,9 @@
+/** Today's date (YYYY-MM-DD) in the user's own time zone. */
+function localToday(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 // Persistent User Statistics Tracking for Dockcalc
 export interface UserStats {
   totalCalculations: number;
@@ -123,9 +129,17 @@ const DEFAULT_STATS: UserStats = {
     fibonaccisDiscovered: 0,
     upsideDownUsed: 0,
   },
-  firstSessionDate: new Date().toISOString().split('T')[0],
-  lastActiveDate: new Date().toISOString().split('T')[0],
+  firstSessionDate: localToday(),
+  lastActiveDate: localToday(),
 };
+
+// Keep the stats file small: once results pass 550, keep only the 500 most frequent.
+export const RESULT_COUNTS_CAP = 500;
+export function capResultCounts(counts: Record<string, number>): Record<string, number> {
+  const entries = Object.entries(counts);
+  if (entries.length <= RESULT_COUNTS_CAP + 50) return counts;
+  return Object.fromEntries(entries.sort((a, b) => b[1] - a[1]).slice(0, RESULT_COUNTS_CAP));
+}
 
 export function getUserStats(): UserStats {
   try {
@@ -136,7 +150,7 @@ export function getUserStats(): UserStats {
       ...DEFAULT_STATS,
       ...parsed,
       digitCounts: { ...DEFAULT_STATS.digitCounts, ...(parsed.digitCounts || {}) },
-      calculatedResultCounts: { ...(parsed.calculatedResultCounts || {}) },
+      calculatedResultCounts: capResultCounts({ ...(parsed.calculatedResultCounts || {}) }),
       operations: { ...DEFAULT_STATS.operations, ...parsed.operations },
       modesUsed: { ...DEFAULT_STATS.modesUsed, ...parsed.modesUsed },
       memoryOps: { ...DEFAULT_STATS.memoryOps, ...parsed.memoryOps },
@@ -165,7 +179,7 @@ export function recordCalculation(options: {
   const stats = getUserStats();
   stats.totalCalculations += 1;
   stats.totalEqualsPressed += 1;
-  stats.lastActiveDate = new Date().toISOString().split('T')[0];
+  stats.lastActiveDate = localToday();
 
   // Record mode usage
   if (options.mode) {
@@ -210,10 +224,21 @@ export function recordCalculation(options: {
       stats.calculatedResultCounts = {};
     }
     stats.calculatedResultCounts[formattedResult] = (stats.calculatedResultCounts[formattedResult] || 0) + 1;
+    stats.calculatedResultCounts = capResultCounts(stats.calculatedResultCounts);
   }
 
   saveUserStats(stats);
   return stats;
+}
+
+/** Counts one use of a mode (a finished calculation, function, conversion or finance calculation). */
+export function recordModeUse(mode: string): void {
+  const stats = getUserStats();
+  const m = mode.toLowerCase() as keyof UserStats['modesUsed'];
+  if (!(m in stats.modesUsed)) return;
+  stats.modesUsed[m] += 1;
+  stats.lastActiveDate = localToday();
+  saveUserStats(stats);
 }
 
 export function recordCustomKeyUse(): UserStats {
@@ -299,8 +324,8 @@ export function recordEasterEgg(type: keyof UserStats['easterEggsFound']): void 
 export function resetUserStats(): UserStats {
   const resetState = {
     ...DEFAULT_STATS,
-    firstSessionDate: new Date().toISOString().split('T')[0],
-    lastActiveDate: new Date().toISOString().split('T')[0],
+    firstSessionDate: localToday(),
+    lastActiveDate: localToday(),
   };
   saveUserStats(resetState);
   return resetState;

@@ -45,6 +45,11 @@ export const DEFAULT_KEY_HOTKEYS: Record<ProgrammableKeyId, HotkeyCombination> =
   custom: { enabled: true, modifier: 'Alt', key: 'K' },
 };
 
+export interface SavedFormula {
+  name: string;
+  formula: string;
+}
+
 export interface CustomButtonConfig {
   label: string;
   actionType: CustomActionType;
@@ -75,7 +80,7 @@ export interface CalculatorTheme {
   };
 }
 
-export type CalculatorFontStyle = 'montserrat' | 'mono' | 'sans' | 'digital';
+export type CalculatorFontStyle = 'montserrat' | 'mono' | 'sans' | 'digital' | 'roboto-mono' | 'orbitron' | 'manrope' | 'rubik';
 export type KeypadFontWeight = 'regular' | 'medium' | 'bold';
 export type CornerRadiusPreset = 'sharp' | 'subtle' | 'standard' | 'extra' | 'pill';
 
@@ -114,13 +119,17 @@ export interface CalculatorSettings {
   showEquationBar?: boolean;
   equationBarPosition?: 'top' | 'bottom';
   customButton: CustomButtonConfig;
+  savedFormulas?: SavedFormula[]; // formula library for programmable keys
   programmableKeys?: ProgrammableKeysConfig;
   alwaysOnTop: boolean;
   windowOpacity: number;
   compactOverlay: boolean;
+  dateFormat?: 'mdy' | 'dmy'; // date boxes in Finance: MM/DD/YYYY or DD/MM/YYYY
+  showExactFraction?: boolean; // fraction / radical strip under the display
   defaultMode?: CalcMode;
   tabletRatio?: number; // 50 to 80 (percentage for calculator column on tablets/side-by-side)
   deviceLayout?: DeviceLayoutMode;
+  favoriteWindow?: { width: number; height: number; history: boolean }; // saved window size (Alt+W)
   defaultWindowWidth?: number;
   defaultWindowHeight?: number;
   // Fun Effects & Addons
@@ -149,7 +158,7 @@ export interface CalculatorSettings {
   achievementUnlockedAt?: Record<string, number>;
 }
 
-export type FinanceSubModule = 'mortgage' | 'compound' | 'discount' | 'retirement' | 'comparison';
+export type FinanceSubModule = 'mortgage' | 'compound' | 'discount' | 'retirement' | 'comparison' | 'insurance' | 'dates';
 
 export interface MortgageInputs {
   principal: number;

@@ -22,10 +22,40 @@ import { toast } from 'sonner';
 import { THEMES } from '@/lib/themes';
 import type { CalculatorTheme } from '@/types/calculator';
 
+export type FormulaCategory = 'geometry' | 'algebra' | 'finance' | 'physics' | 'engineering' | 'insurance' | 'everyday';
+
+// Builds a formula card from a plain function of its inputs (in input order).
+const simple = (
+  id: string,
+  name: string,
+  category: FormulaCategory,
+  formulaLaTeX: string,
+  description: string,
+  inputs: VisualFormulaItem['inputs'],
+  fn: (v: number[]) => number,
+  expr: (v: number[]) => string,
+  fmt: (r: number) => string,
+): VisualFormulaItem => ({
+  id,
+  name,
+  category,
+  formulaLaTeX,
+  description,
+  inputs,
+  calculate: (vals) => {
+    const v = inputs.map((i) => vals[i.key] ?? i.defaultValue);
+    const result = fn(v);
+    return { result, expression: expr(v), formattedResult: Number.isFinite(result) ? fmt(result) : 'Undefined' };
+  },
+});
+const n2 = (r: number) => r.toLocaleString(undefined, { maximumFractionDigits: 2 });
+const usd = (r: number) => `$${r.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (r: number) => `${r.toFixed(2)}%`;
+
 export interface VisualFormulaItem {
   id: string;
   name: string;
-  category: 'geometry' | 'algebra' | 'finance' | 'physics';
+  category: FormulaCategory;
   formulaLaTeX: string;
   description: string;
   inputs: {
@@ -356,6 +386,75 @@ export const FORMULA_LIBRARY: VisualFormulaItem[] = [
       };
     },
   },
+  // ENGINEERING
+  simple('stress', 'Stress', 'engineering', 'σ = F / A', 'Force spread over an area.',
+    [{ key: 'F', label: 'Force (F)', defaultValue: 5000, unit: 'N' }, { key: 'A', label: 'Area (A)', defaultValue: 0.02, unit: 'm²' }],
+    ([F, A]) => F / A, ([F, A]) => `${F} / ${A}`, (r) => `${n2(r)} Pa`),
+  simple('fluid-pressure', 'Fluid Pressure at Depth', 'engineering', 'P = ρ · g · h', 'Pressure from a column of fluid.',
+    [{ key: 'rho', label: 'Density (ρ)', defaultValue: 1000, unit: 'kg/m³' }, { key: 'h', label: 'Depth (h)', defaultValue: 10, unit: 'm' }],
+    ([rho, h]) => rho * 9.81 * h, ([rho, h]) => `${rho} * 9.81 * ${h}`, (r) => `${n2(r)} Pa`),
+  simple('torque', 'Torque', 'engineering', 'τ = F · r', 'Turning force at a distance from the pivot.',
+    [{ key: 'F', label: 'Force (F)', defaultValue: 50, unit: 'N' }, { key: 'r', label: 'Lever arm (r)', defaultValue: 0.3, unit: 'm' }],
+    ([F, r]) => F * r, ([F, r]) => `${F} * ${r}`, (r) => `${n2(r)} N·m`),
+  simple('electric-power', 'Electrical Power', 'engineering', 'P = V · I', 'Power used by a circuit.',
+    [{ key: 'V', label: 'Voltage (V)', defaultValue: 120, unit: 'V' }, { key: 'I', label: 'Current (I)', defaultValue: 15, unit: 'A' }],
+    ([V, I]) => V * I, ([V, I]) => `${V} * ${I}`, (r) => `${n2(r)} W`),
+  simple('flow-rate', 'Flow Rate', 'engineering', 'Q = A · v', 'Volume of fluid moving through a pipe.',
+    [{ key: 'A', label: 'Pipe area (A)', defaultValue: 0.05, unit: 'm²' }, { key: 'v', label: 'Velocity (v)', defaultValue: 2, unit: 'm/s' }],
+    ([A, v]) => A * v, ([A, v]) => `${A} * ${v}`, (r) => `${n2(r)} m³/s`),
+  simple('resistors-parallel', 'Resistors in Parallel', 'engineering', 'R = (R₁ · R₂) / (R₁ + R₂)', 'Two resistors side by side. In series, just add them.',
+    [{ key: 'R1', label: 'R₁', defaultValue: 100, unit: 'Ω' }, { key: 'R2', label: 'R₂', defaultValue: 220, unit: 'Ω' }],
+    ([a, b]) => (a * b) / (a + b), ([a, b]) => `(${a} * ${b}) / (${a} + ${b})`, (r) => `${n2(r)} Ω`),
+
+  // INSURANCE & BUSINESS
+  simple('loss-ratio', 'Loss Ratio', 'insurance', 'Loss Ratio = Losses / Premium × 100', 'Share of premium paid out in claims.',
+    [{ key: 'L', label: 'Incurred losses', defaultValue: 65000, unit: '$' }, { key: 'P', label: 'Earned premium', defaultValue: 100000, unit: '$' }],
+    ([L, P]) => (L / P) * 100, ([L, P]) => `${L} / ${P} * 100`, pct),
+  simple('combined-ratio', 'Combined Ratio', 'insurance', 'CR = (Losses + Expenses) / Premium × 100', 'Under 100% means an underwriting profit.',
+    [{ key: 'L', label: 'Incurred losses', defaultValue: 65000, unit: '$' }, { key: 'E', label: 'Expenses', defaultValue: 28000, unit: '$' }, { key: 'P', label: 'Earned premium', defaultValue: 100000, unit: '$' }],
+    ([L, E, P]) => ((L + E) / P) * 100, ([L, E, P]) => `(${L} + ${E}) / ${P} * 100`, pct),
+  simple('rate-per-100', 'Premium from Rate per $100', 'insurance', 'Premium = Coverage / 100 × Rate', 'Premium when the rate is per $100 of coverage.',
+    [{ key: 'C', label: 'Coverage amount', defaultValue: 250000, unit: '$' }, { key: 'R', label: 'Rate per $100', defaultValue: 0.45, unit: '$' }],
+    ([C, R]) => (C / 100) * R, ([C, R]) => `${C} / 100 * ${R}`, usd),
+  simple('profit-margin', 'Profit Margin', 'insurance', 'Margin = (Price − Cost) / Price × 100', 'Profit as a share of the price.',
+    [{ key: 'P', label: 'Price', defaultValue: 150, unit: '$' }, { key: 'C', label: 'Cost', defaultValue: 90, unit: '$' }],
+    ([P, C]) => ((P - C) / P) * 100, ([P, C]) => `(${P} - ${C}) / ${P} * 100`, pct),
+  simple('markup', 'Markup', 'insurance', 'Markup = (Price − Cost) / Cost × 100', 'Profit as a share of the cost.',
+    [{ key: 'P', label: 'Price', defaultValue: 150, unit: '$' }, { key: 'C', label: 'Cost', defaultValue: 90, unit: '$' }],
+    ([P, C]) => ((P - C) / C) * 100, ([P, C]) => `(${P} - ${C}) / ${C} * 100`, pct),
+  simple('break-even', 'Break-Even Units', 'insurance', 'Units = Fixed Costs / (Price − Variable Cost)', 'Sales needed to cover fixed costs.',
+    [{ key: 'F', label: 'Fixed costs', defaultValue: 12000, unit: '$' }, { key: 'P', label: 'Price per unit', defaultValue: 50, unit: '$' }, { key: 'V', label: 'Variable cost per unit', defaultValue: 20, unit: '$' }],
+    ([F, P, V]) => F / (P - V), ([F, P, V]) => `${F} / (${P} - ${V})`, (r) => `${n2(Math.ceil(r))} units`),
+
+  simple('pro-rata-refund', 'Pro-Rata Return Premium', 'insurance', 'Refund = Premium × Unused Days / Term Days', 'Unearned premium when a policy cancels mid-term.',
+    [{ key: 'P', label: 'Term premium', defaultValue: 1200, unit: '$' }, { key: 'U', label: 'Unused days', defaultValue: 184 }, { key: 'T', label: 'Term days', defaultValue: 365 }],
+    ([P, U, T]) => (P * U) / T, ([P, U, T]) => `${P} * ${U} / ${T}`, usd),
+  simple('short-rate-refund', 'Short-Rate Return Premium', 'insurance', 'Refund = Pro-Rata Refund × (1 − Penalty% / 100)', 'Pro-rata refund minus a short-rate penalty. Set the penalty to 0 for pro-rata.',
+    [{ key: 'P', label: 'Term premium', defaultValue: 1200, unit: '$' }, { key: 'U', label: 'Unused days', defaultValue: 184 }, { key: 'T', label: 'Term days', defaultValue: 365 }, { key: 'S', label: 'Penalty', defaultValue: 10, unit: '%' }],
+    ([P, U, T, S]) => ((P * U) / T) * (1 - S / 100), ([P, U, T, S]) => `${P} * ${U} / ${T} * (1 - ${S} / 100)`, usd),
+  simple('mid-term-change', 'Mid-Term Change Premium', 'insurance', 'Change = (New − Old Premium) × Days Left / Term Days', 'Additional (or return, if negative) premium for an endorsement.',
+    [{ key: 'N', label: 'New annual premium', defaultValue: 1450, unit: '$' }, { key: 'O', label: 'Old annual premium', defaultValue: 1200, unit: '$' }, { key: 'D', label: 'Days left', defaultValue: 245 }, { key: 'T', label: 'Term days', defaultValue: 365 }],
+    ([N, O, D, T]) => ((N - O) * D) / T, ([N, O, D, T]) => `(${N} - ${O}) * ${D} / ${T}`, usd),
+  simple('commission', 'Commission Split', 'insurance', 'Producer = Premium × Comm% × Share%', "Producer's share of the agency commission.",
+    [{ key: 'P', label: 'Premium', defaultValue: 2500, unit: '$' }, { key: 'C', label: 'Commission', defaultValue: 15, unit: '%' }, { key: 'S', label: 'Producer share', defaultValue: 40, unit: '%' }],
+    ([P, C, S]) => (P * C * S) / 10000, ([P, C, S]) => `${P} * ${C} / 100 * ${S} / 100`, usd),
+  simple('monthly-installment', 'Monthly Installment', 'insurance', 'Monthly = Annual / 12 + Fee', 'Annual premium split into 12 payments.',
+    [{ key: 'A', label: 'Annual premium', defaultValue: 1200, unit: '$' }, { key: 'F', label: 'Installment fee', defaultValue: 5, unit: '$' }],
+    ([A, F]) => A / 12 + F, ([A, F]) => `${A} / 12 + ${F}`, usd),
+
+  // EVERYDAY
+  simple('tip', 'Tip & Total', 'everyday', 'Total = Bill × (1 + Tip% / 100)', 'Bill including the tip.',
+    [{ key: 'B', label: 'Bill', defaultValue: 64.5, unit: '$' }, { key: 'T', label: 'Tip', defaultValue: 20, unit: '%' }],
+    ([B, T]) => B * (1 + T / 100), ([B, T]) => `${B} * (1 + ${T} / 100)`, usd),
+  simple('sales-tax', 'Price with Sales Tax', 'everyday', 'Total = Price × (1 + Tax% / 100)', 'Price after sales tax.',
+    [{ key: 'P', label: 'Price', defaultValue: 249.99, unit: '$' }, { key: 'T', label: 'Tax rate', defaultValue: 7, unit: '%' }],
+    ([P, T]) => P * (1 + T / 100), ([P, T]) => `${P} * (1 + ${T} / 100)`, usd),
+  simple('unit-price', 'Unit Price', 'everyday', 'Unit Price = Price / Quantity', 'Compare deals by price per item.',
+    [{ key: 'P', label: 'Price', defaultValue: 18.99, unit: '$' }, { key: 'Q', label: 'Quantity', defaultValue: 24 }],
+    ([P, Q]) => P / Q, ([P, Q]) => `${P} / ${Q}`, usd),
+  simple('mpg', 'Miles per Gallon', 'everyday', 'MPG = Miles / Gallons', 'Fuel economy for a trip or tank.',
+    [{ key: 'M', label: 'Miles driven', defaultValue: 342, unit: 'mi' }, { key: 'G', label: 'Gallons used', defaultValue: 12.4, unit: 'gal' }],
+    ([M, G]) => M / G, ([M, G]) => `${M} / ${G}`, (r) => `${n2(r)} MPG`),
 ];
 
 interface VisualFormulaCheatSheetDialogProps {
@@ -375,213 +474,25 @@ export const VisualFormulaCheatSheetDialog: React.FC<VisualFormulaCheatSheetDial
   theme,
   customThemeStyle,
 }) => {
-  const activeTheme = theme || THEMES[0];
-  const themeId = activeTheme.id;
-  const isCustom = themeId === 'custom';
-  const isNordic = themeId === 'nordic-light';
-  const isSolar = themeId === 'solar-amber';
-  const isCyber = themeId === 'cyber-emerald';
-  const isRetroMac = themeId === 'retro-mac';
-  const isTerracotta = themeId === 'warm-terracotta';
 
+  // Colors come from the active theme's shared tokens (see index.css), so every theme matches.
   const themeClasses = {
-    dialog: isCustom
-      ? 'bg-[var(--theme-bg,#121316)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] shadow-2xl'
-      : isNordic
-      ? 'bg-[#FFFFFF] text-[#0F172A] border-[#CBD5E1] shadow-2xl'
-      : isSolar
-      ? 'bg-[#16120C] text-[#FEF3C7] border-[#423321] shadow-2xl'
-      : isCyber
-      ? 'bg-[#0A1412] text-[#E6FFFA] border-[#1A3832] shadow-2xl'
-      : isRetroMac
-      ? 'bg-[#D8D8D8] text-[#111111] border-[#999999] shadow-2xl'
-      : isTerracotta
-      ? 'bg-[#1A1412] text-[#FED7AA] border-[#453631] shadow-2xl'
-      : 'bg-[#18181B] text-[#F4F4F5] border-[#333338] shadow-2xl',
-
-    header: isCustom
-      ? 'border-[var(--theme-border,#2d3139)]'
-      : isNordic
-      ? 'border-[#CBD5E1]'
-      : isSolar
-      ? 'border-[#423321]'
-      : isCyber
-      ? 'border-[#1A3832]'
-      : isRetroMac
-      ? 'border-[#999999]'
-      : isTerracotta
-      ? 'border-[#453631]'
-      : 'border-border/40',
-
-    search: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] placeholder:text-[var(--theme-display-dim,#a1a1aa)]'
-      : isNordic
-      ? 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1] placeholder:text-[#64748B]'
-      : isSolar
-      ? 'bg-[#241C12] text-[#FEF3C7] border-[#423321] placeholder:text-[#925C13]'
-      : isCyber
-      ? 'bg-[#112320] text-[#E6FFFA] border-[#1A3832] placeholder:text-[#10B981]/50'
-      : isRetroMac
-      ? 'bg-[#ECECEC] text-[#111111] border-[#999999] placeholder:text-[#666666]'
-      : isTerracotta
-      ? 'bg-[#251D1A] text-[#FED7AA] border-[#453631] placeholder:text-[#A88277]'
-      : 'bg-[#222226] text-[#F4F4F5] border-[#333338] placeholder:text-muted-foreground',
-
-    card: isCustom
-      ? 'bg-[var(--theme-card,#1c1e22)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] shadow-xs'
-      : isSolar
-      ? 'bg-[#1D170E] border-[#423321] text-[#FEF3C7] shadow-xs'
-      : isCyber
-      ? 'bg-[#112320] border-[#1A3832] text-[#E6FFFA] shadow-xs'
-      : isRetroMac
-      ? 'bg-[#E5E5E5] border-[#999999] text-[#111111] shadow-xs'
-      : isTerracotta
-      ? 'bg-[#251D1A] border-[#453631] text-[#FED7AA] shadow-xs'
-      : 'bg-[#222226] border-[#333338] text-[#F4F4F5] shadow-xs',
-
-    formulaBox: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)] text-[var(--theme-accent,#3b82f6)]'
-      : isNordic
-      ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#1D4ED8]'
-      : isSolar
-      ? 'bg-[#100C07] border-[#423321] text-[#F59E0B]'
-      : isCyber
-      ? 'bg-[#08100E] border-[#1A3832] text-[#10B981]'
-      : isRetroMac
-      ? 'bg-[#FFFFFF] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631] text-[#F97316]'
-      : 'bg-[#19191C] border-[#2E2E34] text-[#3B82F6]',
-
-    input: isCustom
-      ? 'bg-[var(--theme-display-bg,#0e1012)] border-[var(--theme-border,#2d3139)] text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#0F172A]'
-      : isSolar
-      ? 'bg-[#100C07] border-[#423321] text-[#FEF3C7]'
-      : isCyber
-      ? 'bg-[#08100E] border-[#1A3832] text-[#E6FFFA]'
-      : isRetroMac
-      ? 'bg-[#FFFFFF] border-[#999999] text-[#111111]'
-      : isTerracotta
-      ? 'bg-[#1A1412] border-[#453631] text-[#FED7AA]'
-      : 'bg-[#19191C] border-[#2E2E34] text-[#F4F4F5]',
-
-    badge: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)]/15 text-[var(--theme-accent,#3b82f6)] border-[var(--theme-accent,#3b82f6)]/30'
-      : isNordic
-      ? 'bg-[#1D4ED8]/10 text-[#1D4ED8] border-[#1D4ED8]/25'
-      : isSolar
-      ? 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30'
-      : isCyber
-      ? 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30'
-      : isRetroMac
-      ? 'bg-[#222222]/10 text-[#111111] border-[#222222]/30'
-      : isTerracotta
-      ? 'bg-[#EA580C]/15 text-[#EA580C] border-[#EA580C]/30'
-      : 'bg-primary/10 text-primary border-primary/20',
-
-    accentText: isCustom
-      ? 'text-[var(--theme-accent,#3b82f6)]'
-      : isNordic
-      ? 'text-[#1D4ED8]'
-      : isSolar
-      ? 'text-[#F59E0B]'
-      : isCyber
-      ? 'text-[#10B981]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#EA580C]'
-      : 'text-primary',
-
-    categoryActive: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] text-[var(--theme-accent-text,#ffffff)] font-bold shadow-xs'
-      : isNordic
-      ? 'bg-[#1D4ED8] text-white font-bold shadow-xs'
-      : isSolar
-      ? 'bg-[#F59E0B] text-[#16120C] font-bold shadow-xs'
-      : isCyber
-      ? 'bg-[#10B981] text-[#0A1412] font-bold shadow-xs'
-      : isRetroMac
-      ? 'bg-[#222222] text-white font-bold shadow-xs'
-      : isTerracotta
-      ? 'bg-[#EA580C] text-white font-bold shadow-xs'
-      : 'bg-primary text-primary-foreground font-bold shadow-xs',
-
-    categoryInactive: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-dim,#a1a1aa)] hover:text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'bg-[#E2E8F0] text-[#475569] hover:text-[#0F172A] hover:bg-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#D97706] hover:text-[#FEF3C7] hover:bg-[#3D3020]'
-      : isCyber
-      ? 'bg-[#142B27] text-[#10B981] hover:text-[#E6FFFA] hover:bg-[#1C3B35]'
-      : isRetroMac
-      ? 'bg-[#CCCCCC] text-[#333333] hover:text-[#111111] hover:bg-[#BBBBBB]'
-      : isTerracotta
-      ? 'bg-[#30211D] text-[#FED7AA]/80 hover:text-[#FED7AA] hover:bg-[#453631]'
-      : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted',
-
-    buttonPrimary: isCustom
-      ? 'bg-[var(--theme-accent,#3b82f6)] hover:bg-[var(--theme-accent-hover,#60a5fa)] text-[var(--theme-accent-text,#ffffff)]'
-      : isNordic
-      ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
-      : isSolar
-      ? 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C]'
-      : isCyber
-      ? 'bg-[#10B981] hover:bg-[#059669] text-[#0A1412]'
-      : isRetroMac
-      ? 'bg-[#222222] hover:bg-[#444444] text-white'
-      : isTerracotta
-      ? 'bg-[#EA580C] hover:bg-[#C2410C] text-white'
-      : 'bg-primary hover:bg-primary/90 text-primary-foreground',
-
-    buttonSecondary: isCustom
-      ? 'bg-[var(--theme-key-fn,#1a1d22)] text-[var(--theme-display-text,#f4f4f5)] border-[var(--theme-border,#2d3139)] hover:bg-[var(--theme-card,#1c1e22)]'
-      : isNordic
-      ? 'bg-[#E2E8F0] text-[#0F172A] border-[#CBD5E1] hover:bg-[#CBD5E1]'
-      : isSolar
-      ? 'bg-[#2C2216] text-[#FEF3C7] border-[#423321] hover:bg-[#3D3020]'
-      : isCyber
-      ? 'bg-[#142B27] text-[#E6FFFA] border-[#1A3832] hover:bg-[#1C3B35]'
-      : isRetroMac
-      ? 'bg-[#ECECEC] text-[#111111] border-[#999999] hover:bg-[#DCDCDC]'
-      : isTerracotta
-      ? 'bg-[#30211D] text-[#FED7AA] border-[#453631] hover:bg-[#453631]'
-      : 'bg-muted/60 text-foreground border-border/60 hover:bg-muted',
-
-    mutedText: isCustom
-      ? 'text-[var(--theme-display-dim,#a1a1aa)]'
-      : isNordic
-      ? 'text-[#64748B]'
-      : isSolar
-      ? 'text-[#925C13]'
-      : isCyber
-      ? 'text-[#10B981]/70'
-      : isRetroMac
-      ? 'text-[#555555]'
-      : isTerracotta
-      ? 'text-[#A88277]'
-      : 'text-muted-foreground',
-
-    headingText: isCustom
-      ? 'text-[var(--theme-display-text,#f4f4f5)]'
-      : isNordic
-      ? 'text-[#0F172A]'
-      : isSolar
-      ? 'text-[#FEF3C7]'
-      : isCyber
-      ? 'text-[#E6FFFA]'
-      : isRetroMac
-      ? 'text-[#111111]'
-      : isTerracotta
-      ? 'text-[#FED7AA]'
-      : 'text-foreground',
+    dialog: 'bg-popover text-popover-foreground border-border shadow-2xl',
+    header: 'border-border/40',
+    search: 'bg-card text-foreground border-border placeholder:text-muted-foreground',
+    card: 'bg-card border-border text-card-foreground shadow-xs',
+    formulaBox: 'bg-inset border-border text-primary',
+    input: 'bg-inset border-border text-foreground',
+    badge: 'bg-primary/10 text-primary border-primary/20',
+    accentText: 'text-primary',
+    categoryActive: 'bg-primary text-primary-foreground font-bold shadow-xs',
+    categoryInactive: 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent',
+    buttonPrimary: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs',
+    buttonSecondary: 'bg-secondary text-foreground border-border hover:bg-accent',
+    mutedText: 'text-muted-foreground',
+    headingText: 'text-foreground',
   };
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'geometry' | 'algebra' | 'finance' | 'physics'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | FormulaCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValues, setInputValues] = useState<Record<string, Record<string, number>>>(() => {
     const initial: Record<string, Record<string, number>> = {};
@@ -653,7 +564,7 @@ export const VisualFormulaCheatSheetDialog: React.FC<VisualFormulaCheatSheetDial
             </DialogTitle>
           </div>
           <DialogDescription className={`text-xs ${themeClasses.mutedText}`}>
-            Explore standard math, geometry, finance, and physics formulas with live parameter calculations.
+            Fill in a formula, then send the math or the answer to the calculator.
           </DialogDescription>
         </DialogHeader>
 
@@ -665,18 +576,21 @@ export const VisualFormulaCheatSheetDialog: React.FC<VisualFormulaCheatSheetDial
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search formulas (e.g. circle, quadratic, interest, energy)..."
+              placeholder="Search formulas (e.g. circle, loss ratio, tip)..."
               className={`w-full pl-9 pr-3 py-2 text-xs rounded-lg border focus:outline-none focus:ring-1 focus:ring-current ${themeClasses.search}`}
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 pb-1 text-xs">
             {[
               { id: 'all', label: 'All Formulas' },
               { id: 'geometry', label: 'Geometry' },
               { id: 'algebra', label: 'Algebra' },
               { id: 'finance', label: 'Finance' },
               { id: 'physics', label: 'Physics' },
+              { id: 'engineering', label: 'Engineering' },
+              { id: 'insurance', label: 'Insurance & Business' },
+              { id: 'everyday', label: 'Everyday' },
             ].map((cat) => (
               <button
                 key={cat.id}

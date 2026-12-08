@@ -16,6 +16,14 @@ import type {
   ProgrammableKeyId,
 } from '@/types/calculator';
 import { getCornerRadiusClasses } from '@/lib/cornerRadius';
+import { describeKey } from '@/lib/customFormula';
+import { DEFAULT_KEY_HOTKEYS, type CustomButtonConfig, type SavedFormula } from '@/types/calculator';
+
+const keyTip = (c: CustomButtonConfig, id: ProgrammableKeyId) => {
+  const h = c.hotkey ?? DEFAULT_KEY_HOTKEYS[id];
+  const sc = h.enabled === false ? '' : ` (${h.modifier === 'None' ? h.key : `${h.modifier}+${h.key}`})`;
+  return `${c.label}: ${describeKey(c)}${sc}`;
+};
 
 interface KeypadProps {
   mode: CalcMode;
@@ -43,6 +51,8 @@ interface KeypadProps {
   theme: CalculatorTheme;
   settings: CalculatorSettings;
   onCustomButton?: () => void;
+  /** Right-click the custom key to switch it to a saved formula. */
+  onPickFormula?: (f: SavedFormula) => void;
   onOpenCustomModal?: () => void;
   onProgrammableKey?: (keyId: ProgrammableKeyId) => void;
   onOpenProgrammableModal?: (keyId: ProgrammableKeyId) => void;
@@ -79,6 +89,7 @@ export const Keypad: React.FC<KeypadProps> = ({
   theme,
   settings,
   onCustomButton,
+  onPickFormula,
   onOpenCustomModal,
   onProgrammableKey,
   onOpenProgrammableModal,
@@ -123,6 +134,22 @@ export const Keypad: React.FC<KeypadProps> = ({
   };
 
   const customConfig = progKeys.custom || settings.customButton || { label: '÷12', actionType: 'formula', value: 'x / 12' };
+  const savedFormulas = settings.savedFormulas ?? [];
+  const [formulaMenuOpen, setFormulaMenuOpen] = React.useState(false);
+  const formulaMenuRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!formulaMenuOpen) return;
+    const close = (e: MouseEvent) => {
+      if (!formulaMenuRef.current?.contains(e.target as Node)) setFormulaMenuOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFormulaMenuOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [formulaMenuOpen]);
   const reciprocalConfig = progKeys.reciprocal || { label: '1/x', actionType: 'default_unary', value: '1/x' };
   const sqrConfig = progKeys.sqr || { label: 'x²', actionType: 'default_unary', value: 'sqr' };
   const sqrtConfig = progKeys.sqrt || { label: '√', actionType: 'default_unary', value: '√x' };
@@ -187,14 +214,6 @@ export const Keypad: React.FC<KeypadProps> = ({
           className={`grid grid-cols-4 gap-1.5 p-1 rounded-xl border text-xs font-mono transition-all ${
             isNordic
               ? 'bg-[#F1F5F9] border-[#CBD5E1] shadow-2xs'
-              : theme.id === 'dockalc-dark'
-              ? 'bg-[#1E1E22] border-[#36363C] shadow-2xs'
-              : theme.id === 'warm-terracotta'
-              ? 'bg-[#251D1A] border-[#453631] shadow-2xs'
-              : theme.id === 'solar-amber'
-              ? 'bg-[#241C12] border-[#423321] shadow-2xs'
-              : theme.id === 'cyber-emerald'
-              ? 'bg-[#0A140B] border-[#16381C] shadow-2xs'
               : 'bg-card/80 border-border/60 shadow-2xs'
           }`}
         >
@@ -205,14 +224,6 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} py-1 sm:py-1.5 font-bold transition-all shadow-xs ${
               isNordic
                 ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white border border-[#1E40AF]'
-                : theme.id === 'dockalc-dark'
-                ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#3B82F6]/50'
-                : theme.id === 'warm-terracotta'
-                ? 'bg-[#EA580C] hover:bg-[#C2410C] text-white border border-[#FB923C]'
-                : theme.id === 'solar-amber'
-                ? 'bg-[#F59E0B] hover:bg-[#D97706] text-[#16120C] border border-[#FCD34D]'
-                : theme.id === 'cyber-emerald'
-                ? 'bg-[#22C55E] hover:bg-[#4ADE80] text-[#040804] border border-[#86EFAC]'
                 : 'bg-primary hover:bg-primary/90 text-primary-foreground border border-primary/50'
             }`}
             title="Push to stack (ENTER)"
@@ -228,14 +239,6 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} py-1 sm:py-1.5 font-semibold transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
               isNordic
                 ? 'bg-[#FFFFFF] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] shadow-2xs'
-                : theme.id === 'dockalc-dark'
-                ? 'bg-[#27272A] hover:bg-[#323236] text-[#93C5FD] border border-[#3F3F46]'
-                : theme.id === 'warm-terracotta'
-                ? 'bg-[#2E2420] hover:bg-[#3E312C] text-[#FED7AA] border border-[#4D3C36]'
-                : theme.id === 'solar-amber'
-                ? 'bg-[#2C2216] hover:bg-[#3D3020] text-[#FEF3C7] border border-[#4A3924]'
-                : theme.id === 'cyber-emerald'
-                ? 'bg-[#0F2111] hover:bg-[#153319] text-[#86EFAC] border border-[#1C4722]'
                 : `${theme.classes.keyFn}`
             }`}
             title="Swap X and Y registers (x⇄y)"
@@ -251,14 +254,6 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} py-1 sm:py-1.5 font-semibold transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
               isNordic
                 ? 'bg-[#FFFFFF] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] shadow-2xs'
-                : theme.id === 'dockalc-dark'
-                ? 'bg-[#27272A] hover:bg-[#323236] text-[#93C5FD] border border-[#3F3F46]'
-                : theme.id === 'warm-terracotta'
-                ? 'bg-[#2E2420] hover:bg-[#3E312C] text-[#FED7AA] border border-[#4D3C36]'
-                : theme.id === 'solar-amber'
-                ? 'bg-[#2C2216] hover:bg-[#3D3020] text-[#FEF3C7] border border-[#4A3924]'
-                : theme.id === 'cyber-emerald'
-                ? 'bg-[#0F2111] hover:bg-[#153319] text-[#86EFAC] border border-[#1C4722]'
                 : `${theme.classes.keyFn}`
             }`}
             title="Roll down stack (R↓)"
@@ -274,14 +269,6 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} py-1 sm:py-1.5 font-semibold transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
               isNordic
                 ? 'bg-[#FFFFFF] hover:bg-rose-50 text-rose-600 border border-[#CBD5E1] shadow-2xs'
-                : theme.id === 'dockalc-dark'
-                ? 'bg-[#27272A] hover:bg-rose-950/40 text-rose-400 hover:text-rose-300 border border-[#3F3F46]'
-                : theme.id === 'warm-terracotta'
-                ? 'bg-[#2E2420] hover:bg-rose-950/40 text-rose-400 hover:text-rose-300 border border-[#4D3C36]'
-                : theme.id === 'solar-amber'
-                ? 'bg-[#2C2216] hover:bg-rose-950/40 text-rose-400 hover:text-rose-300 border border-[#4A3924]'
-                : theme.id === 'cyber-emerald'
-                ? 'bg-[#0F2111] hover:bg-rose-950/40 text-rose-400 hover:text-rose-300 border border-[#1C4722]'
                 : 'bg-destructive/10 hover:bg-destructive/20 text-destructive border border-destructive/30'
             }`}
             title="Drop top element from stack"
@@ -498,7 +485,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               reciprocalConfig.actionType !== 'default_unary' ? 'text-primary font-bold' : ''
             }`}
-            title={`Reciprocal / Programmable (${reciprocalConfig.label}) - Key: I`}
+            title={keyTip(reciprocalConfig, 'reciprocal')}
           >
             <span className="truncate">{reciprocalConfig.label}</span>
           </button>
@@ -524,7 +511,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               sqrConfig.actionType !== 'default_unary' ? 'text-primary font-bold' : ''
             }`}
-            title={`Square / Programmable (${sqrConfig.label}) - Key: Q`}
+            title={keyTip(sqrConfig, 'sqr')}
           >
             <span className="truncate">{sqrConfig.label}</span>
           </button>
@@ -550,7 +537,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               sqrtConfig.actionType !== 'default_unary' ? 'text-primary font-bold' : ''
             }`}
-            title={`Square root / Programmable (${sqrtConfig.label}) - Key: R`}
+            title={keyTip(sqrtConfig, 'sqrt')}
           >
             <span className="truncate">{sqrtConfig.label}</span>
           </button>
@@ -650,13 +637,42 @@ export const Keypad: React.FC<KeypadProps> = ({
 
         {/* ROW 6: ± (custom/prog) , 0 , . , = */}
         <div className="relative group h-full">
+          {formulaMenuOpen && savedFormulas.length > 0 && (
+            <div
+              ref={formulaMenuRef}
+              className="absolute bottom-full left-0 mb-1 z-30 min-w-[11rem] p-1 rounded-lg border border-border bg-popover shadow-lg flex flex-col"
+            >
+              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Switch formula</div>
+              {savedFormulas.map((f) => (
+                <button
+                  key={f.name + f.formula}
+                  type="button"
+                  onClick={() => {
+                    onPickFormula?.(f);
+                    setFormulaMenuOpen(false);
+                  }}
+                  className={`flex items-center justify-between gap-3 px-2 py-1 rounded-md text-xs text-left cursor-pointer hover:bg-muted ${
+                    customConfig.label === f.name && customConfig.value === f.formula ? 'text-primary font-bold' : 'text-foreground'
+                  }`}
+                >
+                  <span className="font-semibold">{f.name}</span>
+                  <span className="font-mono text-[10px] text-muted-foreground truncate max-w-[7rem]">{f.formula}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <button
             type="button"
+            onContextMenu={(e) => {
+              if (!onPickFormula || savedFormulas.length === 0) return;
+              e.preventDefault();
+              setFormulaMenuOpen((o) => !o);
+            }}
             onClick={() => onProgrammableKey ? onProgrammableKey('custom') : onCustomButton ? onCustomButton() : onUnary('±')}
             className={`${baseBtn} w-full min-h-[28px] xs:min-h-[32px] sm:min-h-[36px] h-full py-0.5 sm:py-1 text-xs sm:text-sm font-medium overflow-hidden ${theme.classes.keyFn} ${
               customConfig.label !== '±' ? 'text-primary font-bold' : ''
             }`}
-            title={`Configurable Key (${customConfig.label}) - Key: ${settings.customButton?.hotkey || 'T'}`}
+            title={`${keyTip(customConfig, 'custom')}${savedFormulas.length && onPickFormula ? ' · Right-click to switch formula' : ''}`}
           >
             <span className="truncate">{customConfig.label || '±'}</span>
           </button>

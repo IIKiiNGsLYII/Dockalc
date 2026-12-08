@@ -65,26 +65,10 @@ export const ModeDropdown: React.FC<ModeDropdownProps> = ({
 
   const buttonStyle = isLight
     ? 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border-[#CBD5E1]'
-    : theme.id === 'dockalc-dark'
-    ? 'bg-[#272832] hover:bg-[#323440] text-[#FFFFFF] border-[#404352]'
-    : theme.id === 'warm-terracotta'
-    ? 'bg-[#251D1A] hover:bg-[#332723] text-[#FED7AA] border-[#453631]'
-    : theme.id === 'solar-amber'
-    ? 'bg-[#241C12] hover:bg-[#35291A] text-[#FEF3C7] border-[#423321]'
-    : theme.id === 'cyber-emerald'
-    ? 'bg-[#0A140B] hover:bg-[#122415] text-[#86EFAC] border-[#16381C]'
     : 'bg-card hover:bg-muted text-foreground border-border/70';
 
   const menuStyle = isLight
     ? 'bg-[#FFFFFF] border-[#CBD5E1] text-[#0F172A] shadow-xl'
-    : theme.id === 'dockalc-dark'
-    ? 'bg-[#1E1F26] border-[#383A48] text-[#FFFFFF] shadow-2xl'
-    : theme.id === 'warm-terracotta'
-    ? 'bg-[#1F1714] border-[#453631] text-[#FED7AA] shadow-2xl'
-    : theme.id === 'solar-amber'
-    ? 'bg-[#1C160E] border-[#423321] text-[#FEF3C7] shadow-2xl'
-    : theme.id === 'cyber-emerald'
-    ? 'bg-[#060D07] border-[#16381C] text-[#86EFAC] shadow-2xl'
     : 'bg-popover border-border text-foreground shadow-2xl';
 
   return (
