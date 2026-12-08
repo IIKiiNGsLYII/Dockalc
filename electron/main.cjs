@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -121,7 +121,7 @@ if (!app.requestSingleInstanceLock()) {
 
         // Open external links (e.g. the donate link) in the user's browser
         mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-            if (url.startsWith('https://') || url.startsWith('http://')) {
+            if (url.startsWith('https://')) {
                 shell.openExternal(url);
             }
             return { action: 'deny' };
@@ -193,7 +193,10 @@ if (!app.requestSingleInstanceLock()) {
         if (win.isMaximized()) win.unmaximize();
         if (win.isFullScreen()) win.setFullScreen(false);
         const [minW, minH] = win.getMinimumSize();
-        win.setSize(Math.max(Math.round(w), minW), Math.max(Math.round(h), minH), true);
+        const area = screen.getDisplayMatching(win.getBounds()).workArea;
+        const width = Math.min(Math.max(Math.round(w), minW), area.width);
+        const height = Math.min(Math.max(Math.round(h), minH), area.height);
+        win.setSize(width, height, true);
     });
 
     ipcMain.on('window:set-compact', (event, on) => {
@@ -227,17 +230,36 @@ if (!app.requestSingleInstanceLock()) {
         }
     });
 
-    ipcMain.on('backup:write', async (_event, json) => {
+    // Writes run one at a time so two saves never share the temp file; a burst keeps only the newest.
+    let backupBusy = false;
+    let backupNext = null;
+    async function flushBackup() {
+        if (backupBusy) return;
+        backupBusy = true;
+        while (backupNext !== null) {
+            const json = backupNext;
+            backupNext = null;
+            try {
+                const target = backupPath();
+                const tmp = `${target}.tmp`;
+                await fs.promises.writeFile(tmp, json, 'utf8');
+                await fs.promises.rename(tmp, target);
+            } catch (err) {
+                console.warn('Dockalc backup failed:', err);
+            }
+        }
+        backupBusy = false;
+    }
+
+    ipcMain.on('backup:write', (_event, json) => {
         if (typeof json !== 'string' || json.length > 20 * 1024 * 1024) return;
         try {
             JSON.parse(json);
-            const target = backupPath();
-            const tmp = `${target}.tmp`;
-            await fs.promises.writeFile(tmp, json, 'utf8');
-            await fs.promises.rename(tmp, target);
-        } catch (err) {
-            console.warn('Dockalc backup failed:', err);
+        } catch {
+            return;
         }
+        backupNext = json;
+        void flushBackup();
     });
 
     // ---- App lifecycle --------------------------------------------------
@@ -246,6 +268,71 @@ if (!app.requestSingleInstanceLock()) {
         if (mainWindow) showMainWindow();
         else if (app.isReady()) createWindow();
     });
+
+    // ---- Auto-update from GitHub Releases ---------------------------------
+    // Windows downloads new versions in the background and asks before restarting.
+    // macOS can't self-install unsigned apps, so it offers the download page instead.
+    const RELEASES_URL = 'https://github.com/IIKiiNGsLYII/Dockalc/releases/latest';
+    let autoUpdater = null;
+    let manualCheck = false;
+
+    const box = (opts) => (mainWindow ? dialog.showMessageBox(mainWindow, opts) : dialog.showMessageBox(opts));
+
+    function setupAutoUpdate() {
+        if (!app.isPackaged) return;
+        try {
+            ({ autoUpdater } = require('electron-updater'));
+        } catch (err) {
+            console.warn('Dockalc auto-update unavailable:', err);
+            return;
+        }
+        autoUpdater.autoDownload = process.platform === 'win32';
+        autoUpdater.autoInstallOnAppQuit = true;
+        autoUpdater.on('update-available', async (info) => {
+            if (process.platform === 'win32') return; // downloading; we ask once it's ready
+            const { response } = await box({
+                type: 'info',
+                buttons: ['Open download page', 'Later'],
+                defaultId: 0,
+                cancelId: 1,
+                message: `Dockalc ${info.version} is available`,
+                detail: 'Download the new version from the Releases page.',
+            });
+            if (response === 0) shell.openExternal(RELEASES_URL);
+        });
+        autoUpdater.on('update-not-available', () => {
+            if (manualCheck) box({ type: 'info', message: `Dockalc ${app.getVersion()} is up to date.` });
+            manualCheck = false;
+        });
+        autoUpdater.on('update-downloaded', async (info) => {
+            const { response } = await box({
+                type: 'info',
+                buttons: ['Restart now', 'Later'],
+                defaultId: 0,
+                cancelId: 1,
+                message: `Dockalc ${info.version} is ready to install`,
+                detail: 'Restart now, or it installs the next time you quit Dockalc.',
+            });
+            if (response === 0) autoUpdater.quitAndInstall();
+        });
+        autoUpdater.on('error', (err) => {
+            console.warn('Dockalc update check failed:', err);
+            if (manualCheck) box({ type: 'warning', message: 'Could not check for updates. Try again later.' });
+            manualCheck = false;
+        });
+        const check = () => autoUpdater.checkForUpdates().catch(() => {});
+        setTimeout(check, 10 * 1000);
+        setInterval(check, 6 * 60 * 60 * 1000);
+    }
+
+    function checkForUpdatesNow() {
+        if (!autoUpdater) {
+            shell.openExternal(RELEASES_URL);
+            return;
+        }
+        manualCheck = true;
+        autoUpdater.checkForUpdates().catch(() => {});
+    }
 
     // ---- Tray icon and global hotkey ---------------------------------------
     // Ctrl+Alt+D (Cmd+Alt+D on Mac) shows Dockalc from any app, or hides it if it's already in front.
@@ -265,6 +352,7 @@ if (!app.requestSingleInstanceLock()) {
         tray.setContextMenu(
             Menu.buildFromTemplate([
                 { label: 'Show / Hide Dockalc', accelerator: TOGGLE_HOTKEY, click: toggleMainWindow },
+                { label: 'Check for updates…', click: checkForUpdatesNow },
                 { type: 'separator' },
                 { label: 'Quit Dockalc', click: () => app.quit() },
             ])
@@ -274,6 +362,7 @@ if (!app.requestSingleInstanceLock()) {
 
     app.whenReady().then(() => {
         createWindow();
+        setupAutoUpdate();
         try {
             createTray();
         } catch (err) {

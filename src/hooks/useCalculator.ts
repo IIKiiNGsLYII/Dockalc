@@ -987,7 +987,8 @@ export function useCalculator() {
       // If eqToRecord ends with an operator (e.g. "3 +"), append dv to ensure the second operand is captured
       if (/[\+\-\×\*\÷\/\%]$/.test(eqToRecord)) {
         eqToRecord = `${eqToRecord} ${dv}`;
-      } else if (!eqToRecord.includes(dv) && !eqToRecord.endsWith(dv)) {
+      } else if (!eqToRecord.includes(dv) && !eqToRecord.endsWith(display)) {
+        // (With order of operations dv may already be a folded value like 12 for 3 × 4, so also accept the typed number.)
         eqToRecord = fullExpr;
       }
 
@@ -1336,7 +1337,8 @@ export function useCalculator() {
       setExpression(label);
       setIsNewInput(true);
       const unaryEq = runningEquation ? `${runningEquation} [${fn}]` : label;
-      recordHistory(label, resStr, mode, undefined, unaryEq);
+      // A % in the middle of a sum (1200 + 8 %) just fills in the second number; = records the full line.
+      if (!(fn === '%' && pendingOp)) recordHistory(label, resStr, mode, undefined, unaryEq);
       operandReadyRef.current = true;
     } catch (err: unknown) {
       setDisplay(err instanceof Error ? err.message : 'Error');

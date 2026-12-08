@@ -62,7 +62,7 @@ export function CategoryPicker({
       </button>
       {children}
       {open && (
-        <div className="absolute left-0 right-0 top-8 z-50 p-1.5 rounded-lg border border-border bg-popover shadow-lg grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-1">
+        <div className="absolute left-0 right-0 top-8 z-50 p-1.5 rounded-lg border border-border bg-popover shadow-lg grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-1">
           {items.map((item) => {
             const Icon = item.icon;
             const isSelected = item.id === activeId;
@@ -80,7 +80,7 @@ export function CategoryPicker({
                 title={item.title}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className="text-left leading-tight">{item.label}</span>
               </button>
             );
           })}

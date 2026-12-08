@@ -972,7 +972,7 @@ export const CalculatorPage: React.FC = () => {
         open={Boolean(calc.newlyUnlockedMilestone)}
         onClose={calc.clearCelebratedMilestone}
         onOpenAllBadges={() => setGadgetsModalOpen(true)}
-        totalUnlocked={calc.settings.unlockedAchievements?.length || 0}
+        totalUnlocked={Math.max(0, (calc.settings.unlockedAchievements?.length || 0) - (calc.remainingInMilestoneQueue || 0))}
         totalAvailable={ACHIEVEMENTS_LIST.length}
         remainingInQueue={calc.remainingInMilestoneQueue}
       />

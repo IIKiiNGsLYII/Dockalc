@@ -1,4 +1,5 @@
 import type { CustomButtonConfig } from '@/types/calculator';
+import { evalArithmetic } from './safeMath';
 
 // Programmable-key math shared by the keypad, the Program window's "Try it" box and the Keys tab.
 
@@ -19,14 +20,7 @@ export function evalFormula(formula: string, x: number): number {
   f = f.replace(/x/g, `(${x})`).replace(/(\d|\))(\(|sqrt)/g, '$1*$2').replace(/\)(\d)/g, ')*$1');
   f = f.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
   if (!/^[0-9+\-*/().^e]*$/.test(f.replace(/sqrt/g, ''))) throw new Error('Only numbers, x, + − × ÷ ( ) ^ % and √ are allowed');
-  f = f.replace(/\^/g, '**').replace(/sqrt/g, 'Math.sqrt');
-  let out: unknown;
-  try {
-    out = Function(`"use strict"; return (${f})`)();
-  } catch {
-    throw new Error('Check the brackets and operators');
-  }
-  const n = Number(out);
+  const n = evalArithmetic(f);
   if (!Number.isFinite(n)) throw new Error('The answer is not a number');
   return n;
 }

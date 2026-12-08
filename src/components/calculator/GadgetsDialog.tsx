@@ -30,6 +30,7 @@ import { hint24, randomSolvableHand } from '@/lib/target24';
 import { THEMES } from '@/lib/themes';
 import { getUserStats } from '@/lib/userStats';
 import type { CalculatorSettings, CalculatorTheme } from '@/types/calculator';
+import { evalArithmetic } from '@/lib/safeMath';
 
 interface GadgetsDialogProps {
   open: boolean;
@@ -246,8 +247,7 @@ export const GadgetsDialog: React.FC<GadgetsDialogProps> = ({
       }
       // Clean expression to safe math
       const safeExpr = exprInput.replace(/×/g, '*').replace(/÷/g, '/');
-      // eslint-disable-next-line no-eval
-      const result = Function(`"use strict"; return (${safeExpr})`)();
+      const result = evalArithmetic(safeExpr);
 
       if (Math.abs(result - 24) < 0.0001) {
         soundFX.playVictoryChime(0.4);

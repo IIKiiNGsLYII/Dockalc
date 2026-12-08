@@ -29,7 +29,7 @@ export function HistoryActions({ items, total, query, onQueryChange, onClear }: 
         <input
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search numbers, notes, days…"
+          placeholder="Search…"
           aria-label="Search history"
           className="w-full pl-7 pr-6 py-1 text-xs rounded-md border border-border bg-inset text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
         />
